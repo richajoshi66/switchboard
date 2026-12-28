@@ -2,8 +2,53 @@
 
 A voice front desk that cannot double-book, to be tested by simulated callers in English and Hindi.
 
-**Status: scaffold.** Nothing below the build tooling exists yet. The first milestone is the booking engine.
+**Status: the booking engine is built. There is no voice agent, API or web page yet.** Everything below describes what exists today.
+
+| Headline metric | Result | How it is measured |
+|---|---|---|
+| Double-bookings when 200 callers ask for one slot at once | **0**: one booking, 199 clean refusals | [`test_concurrency.py`](apps/api/tests/db/test_concurrency.py), 200 open connections to a real PostgreSQL 18, on every pull request |
+| Task success across 80 simulated calls | not run yet | milestone 3 |
+| Time to first audio, p50 and p95 | not run yet | milestone 2 |
+
+## Why this exists
+
+Small businesses that live by appointments lose bookings when nobody answers the phone. A voice agent can answer, but owners have two fair objections: it may book a slot that is already taken, and nobody can say how often it goes wrong. This project takes the first objection away in the database, and will answer the second with an evaluation.
+
+## What works now
+
+Every line is enforced by a test that runs in CI.
+
+- **Double-booking is impossible, not just avoided.** A PostgreSQL exclusion constraint refuses two active appointments for one provider at overlapping times, including the clean-up buffer after each. It holds for any writer. A canary test drops the constraint and shows the double booking landing ([ADR 2](docs/adr/0002-a-constraint-for-safety-a-lock-for-order.md)).
+- **Losing a race is a clean answer.** Bookings for one provider queue on a row lock, so 199 of 200 callers are told "taken" with the next free times, instead of a database deadlock.
+- **Holds run out by themselves.** A slot is held while the caller decides. An expired hold is released by the next booking that needs the time. There is no background job to fail.
+- **Retries are safe.** Every change carries an idempotency key. The same request ten times at once books once, and a late retry cannot undo a newer change ([ADR 3](docs/adr/0003-idempotency-keys-for-every-change.md)).
+- **A reschedule is one statement.** It takes the new time and frees the old one, or does neither.
+- **Hours survive clock changes.** Slots are tested across spring and autumn changes in New York, Berlin and Lord Howe Island, which moves by 30 minutes. A one-hour visit is always one real hour ([ADR 4](docs/adr/0004-local-rules-real-slots.md)).
+- **Random sequences match a model.** 80 generated sequences of up to 30 holds, confirms, moves, cancels, retries and waits run against the real database. After each step the answer and the stored rows must match a separate, simpler model.
+- **Tenants are kept apart by foreign keys.** Each one carries the tenant, so a row cannot point into another business.
+
+## Run it locally
+
+Requires [uv](https://docs.astral.sh/uv/) and PostgreSQL 18 binaries. No Docker, and no running PostgreSQL service is touched: the tests start a throwaway cluster in `apps/api/.data` on a free port.
+
+```sh
+cd apps/api
+uv sync
+uv run pytest
+uv run python scripts/check_architecture.py
+uv run python scripts/race.py        # the race for one slot, with and without the lock
+uv run python scripts/dev_db.py stop
+```
 
 ## Limitations
 
-This is a portfolio project under development, with fictional businesses and synthetic data only.
+- No voice, HTTP API or interface yet, and no seeded businesses.
+- A provider's hours on one day cannot cross midnight; use two rules.
+- If opening hours change after a booking, the booking stands. Nothing flags it for staff yet.
+- The constraint covers overlaps only. "Inside opening hours" is checked by the application, under the lock.
+- Bookings for one provider are handled one at a time. That suits a front desk, not a ticket sale.
+- Fictional businesses and synthetic data only.
+
+## Documentation
+
+[Architecture](docs/ARCHITECTURE.md) · [Decision records](docs/adr/) · [Rules for contributors](AGENTS.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)

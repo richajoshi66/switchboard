@@ -1,0 +1,51 @@
+# Working in this repository
+
+Rules for anyone changing this code, human or AI assistant. Every rule names the check that enforces it. A rule without a check is only a wish: add the check first, then the rule.
+
+How the system works is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The decisions that rejected a reasonable alternative are in [docs/adr/](docs/adr/).
+
+## Layout
+
+```text
+apps/api/
+├── src/switchboard/
+│   ├── core/              # settings.py: the only reader of the environment;
+│   │                      # clock.py: the only reader of the time
+│   └── scheduling/
+│       ├── intervals.py localtime.py availability.py slots.py   # pure: time and slots
+│       ├── search.py      # finding free slots, read-only
+│       ├── booking.py     # the four transactions
+│       ├── repository.py  # the SQL, and the only writer of appointments
+│       └── models.py errors.py
+├── migrations/            # Alembic, plain SQL
+├── scripts/               # check_architecture.py, dev_db.py, race.py
+└── tests/                 # unit/, db/ (real PostgreSQL), guardrails/ (canaries)
+```
+
+## Rules
+
+| # | Rule | Enforced by |
+|---|---|---|
+| 1 | Two active appointments for one provider never overlap, buffers included, whoever writes them | the `no_double_booking` constraint; `test_schema.py`, with a canary that drops it |
+| 2 | Only `scheduling/repository.py` contains SQL that writes `appointments` | `appointments-one-writer` in `check_architecture.py`, with canaries |
+| 3 | Every change locks its providers first, in id order, and reads the time after the wait | `test_concurrency.py`: opposite swaps do not deadlock; a hold that ran out during the wait is not confirmed |
+| 4 | Every change carries an idempotency key and happens at most once per key | `test_booking.py`, `test_concurrency.py` |
+| 5 | A refused change leaves nothing behind, and its key can be used again | `test_booking.py` |
+| 6 | Only `core/clock.py` asks what time it is | `clock-is-injected`, with canaries |
+| 7 | The modules that compute time and slots import no database, settings or transaction code | `pure-time`, with canaries |
+| 8 | Only `core/settings.py` reads the environment | `env-only-in-settings`, with canaries |
+| 9 | Imports are absolute and static | `no-relative-imports`, `no-dynamic-imports`, with canaries |
+| 10 | Every architecture rule has a canary that keeps failing | `test_architecture_rules.py` |
+| 11 | No naive datetimes | ruff `DTZ`; `Interval` refuses anything but UTC |
+| 12 | A row cannot refer to another tenant's row | composite foreign keys; `test_schema.py` |
+| 13 | The audit log is append-only | a trigger; `test_schema.py` |
+| 14 | Migrations go down as well as up | `test_schema.py` |
+| 15 | Database tests fail without a database; they are never skipped | `tests/conftest.py` |
+| 16 | Code is lint-clean, formatted and passes mypy strict; coverage stays at or above 90% | `pr.yml`, `pyproject.toml` |
+| 17 | No secrets in the repository, no dependency with a known vulnerability | gitleaks in pre-commit and CI; `pip-audit` in CI |
+
+## Practice
+
+- Work on a branch, open a pull request, and merge when CI is green.
+- The README claims only what CI enforces or a committed evaluation reproduces. Anything else is marked "not run yet".
+- When you add a behaviour that protects a booking, break it on purpose once and see a test fail.
