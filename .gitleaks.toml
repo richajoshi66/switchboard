@@ -1,0 +1,14 @@
+# Gitleaks reads this file from the repository root. It keeps every default rule.
+[extend]
+useDefault = true
+
+# The public checksum of Whisper's tokenizer file. The generic-api-key rule sees "token"
+# next to 64 hex digits. All three must match: the rule, the file, and this exact line.
+# A different value on the same line, or any other key in the file, is still caught.
+[[allowlists]]
+description = "the published SHA-256 of whisper-small/tokenizer.json"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^apps/agent/models\.lock\.json$''']
+regexTarget = "line"
+regexes = ['''"whisper-small/tokenizer\.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"''']

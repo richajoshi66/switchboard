@@ -54,5 +54,6 @@ apps/agent/
 ## Practice
 
 - Work on a branch, open a pull request, and merge when CI is green.
+- Before pushing, scan the commits for secrets: `uvx pre-commit run gitleaks-history --hook-stage manual`. The plain `gitleaks` hook sees staged changes only.
 - The README claims only what CI enforces or a committed evaluation reproduces. Anything else is marked "not run yet".
 - When you add a behaviour that protects a booking, break it on purpose once and see a test fail.
