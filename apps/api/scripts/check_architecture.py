@@ -30,7 +30,10 @@ PACKAGE = "switchboard"
 SETTINGS = f"{PACKAGE}.core.settings"
 CLOCK = f"{PACKAGE}.core.clock"
 REPOSITORY = f"{PACKAGE}.scheduling.repository"
-PURE = frozenset(f"{PACKAGE}.scheduling.{name}" for name in ("localtime", "availability", "slots"))
+PURE = frozenset(
+    f"{PACKAGE}.scheduling.{name}"
+    for name in ("localtime", "availability", "slots", "dates", "spoken")
+)
 PURE_MAY_IMPORT = frozenset({*PURE, f"{PACKAGE}.scheduling.intervals"})
 STORAGE = frozenset({"alembic", "asyncpg", "sqlalchemy"})
 ENV_NAMES = frozenset({"environ", "environb", "getenv", "getenvb", "putenv", "unsetenv"})

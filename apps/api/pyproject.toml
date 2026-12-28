@@ -8,10 +8,12 @@ authors = [{ name = "Richa Joshi" }]
 dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
+    "fastapi>=0.130",
     "pydantic-settings>=2.16.4",
     "python-dateutil>=2.9.0",
     "sqlalchemy[asyncio]>=2.1.10",
     "tzdata>=2026.1",
+    "uvicorn>=0.40",
 ]
 
 [build-system]
@@ -72,6 +74,7 @@ exclude = ["tests/guardrails/canaries/"]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18",
     "hypothesis>=6.177.1",
     "mypy>=2.5.0",
     "pytest>=9.2.0",

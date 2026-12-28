@@ -227,14 +227,15 @@ async def insert_hold(
     hold: Appointment,
     blocked: Interval,
     created_via: Channel,
+    call_id: UUID | None = None,
 ) -> None:
     await conn.execute(
         text("""
             INSERT INTO appointments (id, tenant_id, provider_id, service_id, during, blocked,
-                                      status, hold_expires_at, created_via)
+                                      status, hold_expires_at, created_via, call_id)
             VALUES (:id, :tenant_id, :provider_id, :service_id,
                     tstzrange(:starts_at, :ends_at), tstzrange(:starts_at, :blocked_until),
-                    'held', :hold_expires_at, :created_via)
+                    'held', :hold_expires_at, :created_via, :call_id)
         """),
         {
             "id": hold.id,
@@ -246,6 +247,7 @@ async def insert_hold(
             "blocked_until": blocked.end,
             "hold_expires_at": hold.hold_expires_at,
             "created_via": created_via,
+            "call_id": call_id,
         },
     )
 

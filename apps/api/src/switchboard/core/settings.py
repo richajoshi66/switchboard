@@ -4,7 +4,7 @@ This is the only module allowed to read the process environment. The rule is
 enforced by ``scripts/check_architecture.py`` (``env-only-in-settings``).
 """
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # The database the tests may write to. CI sets it; on a laptop the tests start
     # the project-local cluster of scripts/dev_db.py when it is not set.
     test_database_url: SecretStr | None = None
+
+    # The voice agent sends this as a bearer token. Without it the API refuses to start.
+    service_token: SecretStr | None = Field(default=None, min_length=24)
 
     @field_validator("database_url", "test_database_url")
     @classmethod

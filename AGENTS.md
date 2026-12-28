@@ -11,8 +11,10 @@ apps/api/
 ├── src/switchboard/
 │   ├── core/              # settings.py: the only reader of the environment;
 │   │                      # clock.py: the only reader of the time
+│   ├── main.py demo.py    # the API; two fictional businesses
+│   ├── features/calls/    # routes, rules and SQL for one phone call
 │   └── scheduling/
-│       ├── intervals.py localtime.py availability.py slots.py   # pure: time and slots
+│       ├── intervals.py localtime.py availability.py slots.py dates.py spoken.py   # pure
 │       ├── search.py      # finding free slots, read-only
 │       ├── booking.py     # the four transactions
 │       ├── repository.py  # the SQL, and the only writer of appointments
@@ -50,6 +52,9 @@ apps/agent/
 | 17 | No secrets in the repository, no dependency with a known vulnerability | gitleaks in pre-commit and CI; `pip-audit` in CI |
 | 18 | A transcript that loops never reaches the conversation | `apps/agent/tests/test_speech.py` |
 | 19 | Downloaded models match a committed checksum | `fetch_models.py` deletes the file and fails |
+| 20 | A caller sees and changes only appointments of the person they verified as; three tries a call | `tests/api/test_calls.py` |
+| 21 | A time phrase with any word left over is refused, never guessed | `test_dates.py` |
+| 22 | Every API route but `/health` needs the service token | `tests/api/test_calls.py` |
 
 ## Practice
 
