@@ -54,6 +54,33 @@ jobs:
           uv export --locked --no-emit-project --format requirements-txt -o requirements.audit.txt
           uvx pip-audit --requirement requirements.audit.txt --require-hashes --disable-pip
 
+  agent:
+    name: Agent quality gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      # Without the speech group: CI has no models, so it tests the logic around them.
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Types
+        run: uv run mypy
+      - name: Tests (coverage floor is set in pyproject.toml)
+        run: uv run pytest
+      - name: Dependency audit, speech group included
+        run: |
+          uv export --locked --all-groups --no-emit-project --format requirements-txt -o requirements.audit.txt
+          uvx pip-audit --requirement requirements.audit.txt --require-hashes --disable-pip
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

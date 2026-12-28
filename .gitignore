@@ -24,3 +24,6 @@ requirements.audit.txt
 .idea/
 .DS_Store
 Thumbs.db
+
+# Speech models and the LiveKit server, fetched by script
+.models/
