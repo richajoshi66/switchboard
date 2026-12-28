@@ -31,6 +31,9 @@ FILES = {
     "whisper-small/vocabulary.txt": f"{WHISPER}/vocabulary.txt",
     "kokoro/kokoro-v1.0.int8.onnx": f"{KOKORO}/kokoro-v1.0.int8.onnx",
     "kokoro/voices-v1.0.bin": f"{KOKORO}/voices-v1.0.bin",
+    "livekit/livekit-client.js": (
+        "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js"
+    ),
 }
 if sys.platform == "win32":
     FILES["livekit/livekit.zip"] = (

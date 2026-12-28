@@ -45,6 +45,10 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = ["--strict-markers", "--strict-config", "--cov=switchboard_agent", "--cov-branch", "--cov-report=term-missing", "--cov-fail-under=90"]
 filterwarnings = ["error"]
 
+[tool.coverage.run]
+# The LiveKit side needs the speech group and a server. scripts/call_check.py runs it.
+omit = ["*/switchboard_agent/room.py", "*/switchboard_agent/desk.py"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"
@@ -62,7 +66,7 @@ ban-relative-imports = "all"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
 "src/switchboard_agent/guards.py" = ["SIM905"]
-"scripts/record_calls.py" = ["E402"]  # it uses the tests' calls, so it sets the path first
+"scripts/{record_calls,demo,call_check}.py" = ["E402"]  # they set the import path first
 
 [tool.mypy]
 strict = true
@@ -73,7 +77,11 @@ mypy_path = ["src", ".", "../api/scripts"]
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
+module = ["switchboard_agent.room"]
+disallow_subclassing_any = false  # LiveKit's base classes, unknown to CI
+
+[[tool.mypy.overrides]]
 # The optional speech group, which CI does not install.
-module = ["ctranslate2", "faster_whisper", "faster_whisper.*", "kokoro_onnx", "onnxruntime"]
+module = ["aiohttp", "aiohttp.*", "livekit", "livekit.*", "ctranslate2", "faster_whisper", "faster_whisper.*", "kokoro_onnx", "onnxruntime"]
 ignore_missing_imports = true
 follow_imports = "skip"

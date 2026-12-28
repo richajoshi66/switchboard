@@ -28,8 +28,11 @@ apps/agent/
 │   ├── guards.py phrases.py                # pure: what counts as yes; what code says
 │   ├── tools.py prompts/  # what the model is told
 │   ├── model.py booking_api.py settings.py # Gemini with recordings; the booking API
+│   ├── phone.py           # the call out loud: interruptions, timings, the log
+│   ├── room.py desk.py page.html           # LiveKit, the web server, the call page
 │   └── speech/            # hearing.py, speaking.py, text.py (pure)
-├── scripts/               # fetch_models.py, bench_speech.py, record_calls.py
+├── scripts/               # fetch_models.py, bench_speech.py, record_calls.py,
+│                          # demo.py (the whole stack), call_check.py (a synthetic caller)
 ├── recordings/            # the model's committed answers
 ├── results/               # committed measurements
 └── models.lock.json       # the SHA-256 of every downloaded file
@@ -64,6 +67,7 @@ apps/agent/
 | 23 | No booking is made, moved or cancelled without a clear yes to a read-back spoken by code | `apps/agent/tests/test_conversation.py`, with a random stand-in model |
 | 24 | An emergency goes to a person without asking the model | `apps/agent/tests/test_conversation.py` |
 | 25 | CI never calls the model; a request with no recording fails | `test_recorded_calls.py`, `test_model.py` |
+| 26 | A yes counts only after the details played to the end, or from the button beside them | `apps/agent/tests/test_phone.py` |
 
 ## Practice
 

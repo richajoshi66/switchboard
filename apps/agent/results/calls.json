@@ -1,0 +1,209 @@
+{
+  "wait_ms": {
+    "en": {
+      "p50": 4853,
+      "p95": 8437,
+      "slowest": 8437,
+      "turns": 10
+    },
+    "hi": {
+      "p50": 5222,
+      "p95": 9268,
+      "slowest": 9268,
+      "turns": 6
+    }
+  },
+  "calls": {
+    "books-en": {
+      "language": "en",
+      "ended": [
+        "booked",
+        "confirmed",
+        "Anita Rao",
+        "[\"2027-01-05 20:30:00+05:30\",\"2027-01-05 21:00:00+05:30\")"
+      ],
+      "waits_ms": [
+        6692,
+        8437,
+        3328,
+        4276,
+        3604,
+        3058
+      ],
+      "stages": [
+        {
+          "kind": "timing",
+          "hearing_ms": 898,
+          "model_ms": 3009,
+          "thinking_ms": 3069,
+          "speaking_ms": 1934,
+          "total_ms": 6487
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 674,
+          "model_ms": 5343,
+          "thinking_ms": 5413,
+          "speaking_ms": 1422,
+          "total_ms": 8099
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 666,
+          "model_ms": 981,
+          "thinking_ms": 981,
+          "speaking_ms": 830,
+          "total_ms": 3062
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 643,
+          "model_ms": 1992,
+          "thinking_ms": 1992,
+          "speaking_ms": 791,
+          "total_ms": 4011
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 723,
+          "model_ms": 962,
+          "thinking_ms": 962,
+          "speaking_ms": 1055,
+          "total_ms": 3328
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 895,
+          "model_ms": 0,
+          "thinking_ms": 145,
+          "speaking_ms": 1179,
+          "total_ms": 2814
+        }
+      ]
+    },
+    "interrupts-en": {
+      "language": "en",
+      "ended": [
+        "booked",
+        "confirmed",
+        "Anita Rao",
+        "[\"2026-12-30 21:30:00+05:30\",\"2026-12-30 22:00:00+05:30\")"
+      ],
+      "waits_ms": [
+        5430,
+        6467,
+        6117,
+        2040
+      ],
+      "stages": [
+        {
+          "kind": "timing",
+          "hearing_ms": 1224,
+          "model_ms": 1521,
+          "thinking_ms": 1557,
+          "speaking_ms": 1759,
+          "total_ms": 5143
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 824,
+          "model_ms": 1861,
+          "thinking_ms": 1897,
+          "speaking_ms": 2902,
+          "total_ms": 6221
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 1329,
+          "model_ms": 2878,
+          "thinking_ms": 2926,
+          "speaking_ms": 963,
+          "total_ms": 5825
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 1072,
+          "model_ms": 0,
+          "thinking_ms": 0,
+          "speaking_ms": 1350,
+          "total_ms": 3006
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 645,
+          "model_ms": 0,
+          "thinking_ms": 21,
+          "speaking_ms": 529,
+          "total_ms": 1780
+        }
+      ]
+    },
+    "books-hi": {
+      "language": "hi",
+      "ended": [
+        "answered",
+        "held",
+        "None",
+        "[\"2027-01-07 20:30:00+05:30\",\"2027-01-07 21:00:00+05:30\")"
+      ],
+      "waits_ms": [
+        6666,
+        9268,
+        4766,
+        5175,
+        5269,
+        2763
+      ],
+      "stages": [
+        {
+          "kind": "timing",
+          "hearing_ms": 979,
+          "model_ms": 4025,
+          "thinking_ms": 4039,
+          "speaking_ms": 809,
+          "total_ms": 6415
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 678,
+          "model_ms": 6781,
+          "thinking_ms": 6801,
+          "speaking_ms": 994,
+          "total_ms": 9060
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 846,
+          "model_ms": 943,
+          "thinking_ms": 943,
+          "speaking_ms": 2172,
+          "total_ms": 4545
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 1104,
+          "model_ms": 862,
+          "thinking_ms": 862,
+          "speaking_ms": 2407,
+          "total_ms": 4968
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 1600,
+          "model_ms": 1535,
+          "thinking_ms": 1535,
+          "speaking_ms": 1283,
+          "total_ms": 5023
+        },
+        {
+          "kind": "timing",
+          "hearing_ms": 820,
+          "model_ms": 0,
+          "thinking_ms": 0,
+          "speaking_ms": 1077,
+          "total_ms": 2482
+        }
+      ]
+    }
+  }
+}

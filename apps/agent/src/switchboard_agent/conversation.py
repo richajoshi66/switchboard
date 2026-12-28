@@ -46,6 +46,7 @@ class Reply:
     tools: list[ToolUse] = field(default_factory=list)
     model_ms: int = 0
     over: bool = False  # the call has gone to a person
+    details: str = ""  # how ``text`` starts, when that part must be heard before a yes counts
 
 
 @dataclass(frozen=True)
@@ -84,6 +85,9 @@ class Conversation:
         self._held: dict[str, Any] | None = None
         self._proposal: Proposal | None = None
         self._asked_again = False
+        # Whoever plays the replies sets this to False while the details of a read-back are
+        # still being spoken, or if the caller cut them off. A yes does not count until then.
+        self.details_heard = True
         self._refusals = 0
         self.over = False
         self.outcome = "answered"
@@ -128,6 +132,8 @@ class Conversation:
         if said == "other" and not self._asked_again and len(heard.split()) <= 3:
             self._asked_again = True  # likely a misheard yes or no
             return Reply(phrase("say_yes_or_no", self._language))
+        if said == "yes" and not self.details_heard:
+            return self._read_back()
         self._proposal, self._asked_again = None, False
         if said != "yes":
             return None  # the model takes it from here
@@ -147,6 +153,18 @@ class Conversation:
         )
         details = {**proposal.details, "when": done["spoken"]}
         return Reply(phrase(f"done_{proposal.kind}", self._language, **details), [use])
+
+    @property
+    def waiting_for(self) -> str | None:
+        """The id of the change that a yes would make now."""
+        return self._proposal.key if self._proposal else None
+
+    def _read_back(self) -> Reply:
+        assert self._proposal is not None  # noqa: S101 - checked by the callers
+        kind, details = self._proposal.kind, self._proposal.details
+        read_back = phrase(f"read_back_{kind}", self._language, **details)
+        self.details_heard = True
+        return Reply(f"{read_back} {phrase(f'ask_{kind}', self._language)}", details=read_back)
 
     async def _ask_the_model(self) -> Reply:
         reply = Reply("")
@@ -180,8 +198,8 @@ class Conversation:
         if self.over:
             reply.text, reply.over = phrase("handoff", self._language), True
         elif self._proposal is not None:
-            name = f"read_back_{self._proposal.kind}"
-            reply.text = phrase(name, self._language, **self._proposal.details)
+            read_back = self._read_back()
+            reply.text, reply.details = read_back.text, read_back.details
         else:  # it kept calling tools without speaking
             handed = await self._to_a_person("repeated_failure", "The agent got stuck.", "handoff")
             reply.text, reply.over = handed.text, True
