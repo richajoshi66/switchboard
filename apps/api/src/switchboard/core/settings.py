@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     # The voice agent sends this as a bearer token. Without it the API refuses to start.
     service_token: SecretStr | None = Field(default=None, min_length=24)
 
+    # Opens the staff console. Without it the console's routes refuse everyone.
+    staff_token: SecretStr | None = Field(default=None, min_length=24)
+
     @field_validator("database_url", "test_database_url")
     @classmethod
     def _uses_the_async_driver(cls, value: SecretStr | None) -> SecretStr | None:

@@ -1,5 +1,6 @@
 """The sentences that must be exact. Code says these, not the model."""
 
+import re
 from datetime import date
 from typing import Literal
 
@@ -50,6 +51,10 @@ _TEXT: dict[str, dict[Language, str]] = {
         "en": "Done. Your {service} on {old} is cancelled. Is there anything else?",
         "hi": "हो गया। आपका {service}, {old} वाला, रद्द हो गया है। और कुछ?",
     },
+    "which_day": {
+        "en": "There are two days you could mean: {one}, or {other}. Which date would you like?",
+        "hi": "आप दो दिनों में से कोई एक कह रहे होंगे: {one}, या {other}। कौन सी तारीख़ चाहिए?",
+    },
     "say_yes_or_no": {
         "en": "Sorry, I need a clear yes or no before I change anything. Shall I go ahead?",
         "hi": "माफ़ कीजिए, आगे बढ़ने से पहले मुझे साफ़ जवाब चाहिए। क्या मैं कर दूँ, हाँ या नहीं?",
@@ -57,6 +62,14 @@ _TEXT: dict[str, dict[Language, str]] = {
     "not_heard": {
         "en": "Sorry, I didn't catch that. Could you say it again?",
         "hi": "माफ़ कीजिए, मैं सुन नहीं पाई। क्या आप फिर से कहेंगे?",
+    },
+    "one_moment": {
+        "en": "One moment, please.",
+        "hi": "एक क्षण रुकिए।",
+    },
+    "times_up": {
+        "en": "I am sorry, this is as long as a demo call can take. Goodbye.",
+        "hi": "माफ़ कीजिए, डेमो कॉल का समय पूरा हो गया है। नमस्ते।",
     },
     "no_answer": {
         "en": "I can't hear you, so I will hang up now. Please call again any time.",
@@ -77,6 +90,12 @@ _TEXT: dict[str, dict[Language, str]] = {
 
 def phrase(name: str, language: Language, /, **details: str) -> str:
     return _TEXT[name][language].format(**details)
+
+
+def openings(language: Language) -> set[str]:
+    """How the sentences above begin, up to the first detail: the same words in every call."""
+    fixed = (texts[language].split("{")[0] for texts in _TEXT.values())
+    return {found[0] for text in fixed if (found := re.match(r".*[.?:।]", text)) is not None}
 
 
 def say_date(day: date, language: Language) -> str:

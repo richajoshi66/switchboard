@@ -87,6 +87,17 @@ async def seed(engine: AsyncEngine) -> None:
             )  # fmt: skip
 
 
+async def start_over(engine: AsyncEngine) -> None:
+    """Empty the database, transcripts included, and seed it. For the public demo's database
+    only: it refuses when any business is not one of the fictional ones."""
+    async with engine.begin() as conn:
+        found = await conn.execute(text("SELECT id FROM tenants"))
+        if strangers := set(found.scalars()) - {STUDIO, GARAGE}:
+            raise SystemExit(f"this is not a demo database: {len(strangers)} other businesses")
+        await conn.execute(text("TRUNCATE tenants CASCADE"))
+    await seed(engine)
+
+
 async def main() -> None:  # pragma: no cover - wiring
     url = Settings().database_url
     if url is None:

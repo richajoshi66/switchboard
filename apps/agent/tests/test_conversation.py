@@ -61,7 +61,7 @@ async def test_a_booking_in_hindi(shop: Shop) -> None:
     assert call.greeting.startswith("नमस्ते")
     await call.turn("शुक्रवार को दस बजे")
     await call.turn("हाँ")
-    read_back = await call.turn("अनीता राव")
+    read_back = await call.turn("अनीता राव, 555 0142")
     assert "शुक्रवार, 12 मार्च, सुबह 10 बजे" in read_back.text
 
     assert (await call.turn("जी हाँ")).text.startswith("आपकी बुकिंग हो गई है")
@@ -165,7 +165,7 @@ async def test_when_it_goes_wrong_a_person_takes_over(
     shop: Shop, turns: list[Any], reason: str
 ) -> None:
     call, _ = await shop.call(*turns)
-    reply = await call.turn("Hello")
+    reply = await call.turn("Hello, Anita Rao here")
 
     assert reply.over
     assert reply.text == "I am passing you to a person now. They will see what we talked about."
@@ -229,8 +229,51 @@ def test_no_model_can_book_move_or_cancel_without_a_yes(
             await first.turn("yes")
             before = await shop.bookings()
             call, _ = await shop.call(*turns)
-            for word in words:
+            for word in ["Anita Rao, 555 0142", *words]:  # so that it can get to a read-back
                 await call.turn(word)
             assert await shop.bookings() == before == [("Anita Rao", "Fri 10:00")]
 
     asyncio.run(play())
+
+
+async def test_a_yes_to_this_day_or_that_day_picks_neither(shop: Shop) -> None:
+    call, script = await shop.call(
+        use("find_slots", service="Session", when="next Friday at ten"),
+        use("find_slots", service="Session", when="19 March at ten"),
+        say("Friday 19 March at 10 AM is free. Shall I hold it?"),
+    )
+    question = (await call.turn("next Friday at ten")).text
+    assert "Friday 19 March" in question
+    assert "Friday 12 March" in question
+
+    assert (await call.turn("yes please")).text == question
+    assert len(script.asked) == 1
+    assert (await call.turn("the nineteenth")).text.startswith("Friday 19 March at 10")
+
+
+async def test_the_model_cannot_make_up_who_is_calling(shop: Shop) -> None:
+    """A wrong guess would use up one of the caller's three tries."""
+    call, _ = await shop.call(
+        use("verify_identity", name="John Doe", date_of_birth="1990-01-01"),
+        say("May I have your name?"),
+        use("verify_identity", **ANITA),
+        say("I could not find you."),
+    )
+    made_up = await call.turn("I want to move my session")
+    assert "has not said" in made_up.tools[0].result["error"]
+    asked = await call.turn("Anita Rao, 3 May 1990")
+    assert asked.tools[0].result == {"verified": False, "attempts_left": 2}
+
+
+async def test_the_model_cannot_make_up_a_phone_number(shop: Shop) -> None:
+    call, _ = await shop.call(
+        *BOOK_TEN[:3],
+        use("read_back_booking", **ANITA, phone="1234567890"),
+        say("What is your phone number?"),
+        use("read_back_booking", **ANITA, phone="555 0142"),
+    )
+    await call.turn("Friday at ten")
+    asked = await call.turn("Yes. I'm Anita Rao, 3 May 1990")
+    assert "has not said that phone number" in asked.tools[-1].result["error"]
+    assert call.waiting_for is None
+    assert "phone 5 5 5 0 1 4 2" in (await call.turn("555 0142")).text

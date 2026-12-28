@@ -27,3 +27,8 @@ Thumbs.db
 
 # Speech models and the LiveKit server, fetched by script
 .models/
+
+# Web app
+node_modules/
+dist/
+coverage/

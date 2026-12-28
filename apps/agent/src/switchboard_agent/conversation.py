@@ -17,7 +17,7 @@ from uuid import uuid4
 import httpx2
 
 from switchboard_agent.booking_api import BookingApi, RefusedError
-from switchboard_agent.guards import answer, is_emergency
+from switchboard_agent.guards import answer, is_emergency, was_said
 from switchboard_agent.model import Content, Model, ModelUnavailableError
 from switchboard_agent.phrases import Language, phrase, say_date, say_digits
 from switchboard_agent.tools import declarations
@@ -85,6 +85,7 @@ class Conversation:
         self._held: dict[str, Any] | None = None
         self._proposal: Proposal | None = None
         self._asked_again = False
+        self._which_day = ""  # the question, while the caller has not said which date they mean
         # Whoever plays the replies sets this to False while the details of a read-back are
         # still being spoken, or if the caller cut them off. A yes does not count until then.
         self.details_heard = True
@@ -123,6 +124,10 @@ class Conversation:
             if settled is not None:
                 self._history.append({"role": "model", "parts": [{"text": settled.text}]})
                 return settled
+        if self._which_day and answer(heard) == "yes":  # yes to "this one or that one?"
+            self._history.append({"role": "model", "parts": [{"text": self._which_day}]})
+            return Reply(self._which_day)
+        self._which_day = ""
         return await self._ask_the_model()
 
     async def _settle(self, heard: str) -> Reply | None:
@@ -193,13 +198,15 @@ class Conversation:
                 handed = await self._to_a_person("repeated_failure", str(last), "handoff")
                 reply.text, reply.over = handed.text, True
                 return reply
-            if self._proposal is not None:
+            if self._proposal is not None or self._which_day:
                 break
         if self.over:
             reply.text, reply.over = phrase("handoff", self._language), True
         elif self._proposal is not None:
             read_back = self._read_back()
             reply.text, reply.details = read_back.text, read_back.details
+        elif self._which_day:
+            reply.text = self._which_day
         else:  # it kept calling tools without speaking
             handed = await self._to_a_person("repeated_failure", "The agent got stuck.", "handoff")
             reply.text, reply.over = handed.text, True
@@ -248,10 +255,18 @@ class Conversation:
         body = {"service_id": self._services[service], "when": when}
         found = await self._api.send("POST", "/slots", body)
         self._slots_service = service
+        if other := found["or_did_they_mean"]:
+            self._which_day = phrase(
+                "which_day", self._language, one=found["understood_as"], other=other
+            )
+            self._slots = []
+            return {
+                "two_days_possible": [found["understood_as"], other],
+                "status": "the caller is being asked which date; then call find_slots with it",
+            }
         return {
             "understood_as": found["understood_as"],
             "matches_request": found["matches_request"],
-            **({"or_did_they_mean": other} if (other := found["or_did_they_mean"]) else {}),
             "slots": self._offer(found["slots"]),
         }
 
@@ -278,6 +293,10 @@ class Conversation:
         born = _birthday(date_of_birth)
         if len(say_digits(phone)) < 7 or not name.strip():
             raise _ToolError("ask for the full name and the whole phone number")
+        if not self._was_said(name):
+            raise _ToolError("the caller has not said that name; ask for it")
+        if not was_said(phone, self._heard()):
+            raise _ToolError("the caller has not said that phone number; ask for it")
         self._proposal = Proposal(
             "book",
             "POST",
@@ -294,6 +313,8 @@ class Conversation:
         return {"status": "read back to the caller; waiting for yes or no"}
 
     async def _verify_identity(self, name: str, date_of_birth: str) -> dict[str, Any]:
+        if not self._was_said(name):  # the model once tried a "John Doe" of its own
+            raise _ToolError("the caller has not said that name; ask for it")
         body = {"name": name, "date_of_birth": _birthday(date_of_birth).isoformat()}
         result: dict[str, Any] = await self._api.send("POST", "/identity", body)
         if not result["verified"] and result["attempts_left"] == 0:
@@ -354,6 +375,23 @@ class Conversation:
         if not isinstance(number, int | float) or not 1 <= number <= len(items):
             raise _ToolError(f"there is no {kind} {number}; look again")
         return items[int(number) - 1]
+
+    def _was_said(self, name: str) -> bool:
+        """Any word of it, in the caller's own turns. In Hindi the script may differ."""
+        if self._language != "en":
+            return True
+        said = " ".join(self._heard()).lower()
+        return any(word in said for word in name.lower().split())
+
+    def _heard(self) -> list[str]:
+        """Everything the caller has said."""
+        return [
+            part["text"]
+            for turn in self._history
+            if turn["role"] == "user"
+            for part in turn["parts"]
+            if "text" in part
+        ]
 
     def _note_for_model(self, note: str) -> None:
         self._history[-1]["parts"].append({"text": f"[System: {note}]"})

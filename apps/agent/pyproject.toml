@@ -23,9 +23,10 @@ speech = [
     "livekit-plugins-silero>=1.9.7",
     "onnxruntime>=1.32.0",
 ]
+# The booking API itself: the hosted demo runs it beside the agent, and the tests run it too.
+booking = ["switchboard"]
 dev = [
-    # The real booking API, in process, so the agent is tested against it and not a copy.
-    "switchboard",
+    { include-group = "booking" },
     "hypothesis>=6.177.1",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
@@ -47,7 +48,7 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 # The LiveKit side needs the speech group and a server. scripts/call_check.py runs it.
-omit = ["*/switchboard_agent/room.py", "*/switchboard_agent/desk.py"]
+omit = ["*/switchboard_agent/room.py", "*/switchboard_agent/desk.py", "*/switchboard_agent/serve.py"]
 
 [tool.ruff]
 line-length = 100
@@ -65,14 +66,15 @@ ban-relative-imports = "all"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+"evals/{personas,simulate}.py" = ["E501"]  # sentences for a model
 "src/switchboard_agent/guards.py" = ["SIM905"]
-"scripts/{record_calls,demo,call_check}.py" = ["E402"]  # they set the import path first
+"{scripts/{demo,call_check},evals/run}.py" = ["E402"]  # they set the import path first
 
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
 python_version = "3.13"
-files = ["src", "scripts", "tests"]
+files = ["src", "scripts", "tests", "evals"]
 mypy_path = ["src", ".", "../api/scripts"]
 explicit_package_bases = true
 
@@ -82,6 +84,6 @@ disallow_subclassing_any = false  # LiveKit's base classes, unknown to CI
 
 [[tool.mypy.overrides]]
 # The optional speech group, which CI does not install.
-module = ["aiohttp", "aiohttp.*", "livekit", "livekit.*", "ctranslate2", "faster_whisper", "faster_whisper.*", "kokoro_onnx", "onnxruntime"]
+module = ["aiohttp", "aiohttp.*", "av", "livekit", "livekit.*", "ctranslate2", "faster_whisper", "faster_whisper.*", "kokoro_onnx", "onnxruntime"]
 ignore_missing_imports = true
 follow_imports = "skip"

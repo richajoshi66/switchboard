@@ -165,14 +165,13 @@ def _find_day(phrase: _Phrase, today: date) -> tuple[date, date, date | None]:
         return only(today)
     if m := phrase.take(r"(\d{4})-(\d{2})-(\d{2})"):
         return only(_date(int(m[3]), int(m[2]), int(m[1]), today))
-    weekday = phrase.take(rf"({_DAY}) (?=(?:the )?\d{{1,2}}(?:st|nd|rd|th)? (?:of )?(?:{_MONTH}))")
     for pattern, day, month in (
         (rf"(?:the )?(\d{{1,2}})(?:st|nd|rd|th)? (?:of )?({_MONTH})(?: (\d{{4}}))?", 1, 2),
         (rf"({_MONTH}) (?:the )?(\d{{1,2}})(?:st|nd|rd|th)?(?: (\d{{4}}))?", 2, 1),
     ):
         if m := phrase.take(pattern):
             found = _date(int(m[day]), MONTHS.index(m[month]) + 1, int(m[3] or 0) or None, today)
-            named = weekday or phrase.take(rf"({_DAY})")
+            named = phrase.take(rf"(?:(?:this|next|coming) )?({_DAY})")
             if named and DAYS[found.weekday()] != named[1]:
                 raise NotUnderstoodError(f"{found:%d %B %Y} is not a {named[1]}")
             return only(found)

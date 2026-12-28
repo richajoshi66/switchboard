@@ -19,6 +19,7 @@ import subprocess
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,23 +27,21 @@ API = ROOT.parent / "api"
 sys.path[:0] = [str(API / "scripts")]
 
 import dev_db
-import httpx2
 from aiohttp import web
 from alembic import command
 from alembic.config import Config
 from livekit.plugins import silero
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
-from switchboard.core.settings import Settings
-from switchboard.demo import TENANTS, seed
-from switchboard.main import create_app
+from switchboard.demo import seed
 
 from switchboard_agent.desk import Desk
+from switchboard_agent.limits import Limits
 from switchboard_agent.model import RecordedModel, gemini
+from switchboard_agent.serve import booking_api, speech
 from switchboard_agent.settings import AGENT_MODEL, require
-from switchboard_agent.speech.hearing import Ears, whisper
-from switchboard_agent.speech.speaking import Mouth, kokoro
 
 MODELS = ROOT / ".models"
+SITE = ROOT.parent / "web/dist"
 
 
 def _free_ports(count: int) -> list[int]:
@@ -110,45 +109,52 @@ async def _livekit(key: str, secret: str) -> AsyncIterator[str]:
         server.wait(10)
 
 
+@dataclass
+class Running:
+    address: str
+    staff_token: str
+    desk: Desk
+    engine: AsyncEngine
+
+
 @asynccontextmanager
 async def running(
-    env_file: Path | None, database: str = "switchboard"
-) -> AsyncIterator[tuple[str, Desk, AsyncEngine]]:
-    """The whole stack: the page's address, the desk, and the database."""
+    env_file: Path | None, database: str = "switchboard", limits: Limits | None = None
+) -> AsyncIterator[Running]:
+    """The whole stack."""
+    if not (SITE / "index.html").exists():
+        raise SystemExit("build the site first: pnpm install && pnpm build, in apps/web")
     send = gemini(require("GEMINI_API_KEY", env_file))
     await asyncio.to_thread(dev_db.start)
     url = await asyncio.to_thread(_database, database)
     engine = create_async_engine(url)
     await seed(engine)
-    service_token, key, secret = (secrets.token_urlsafe(32) for _ in range(3))
-    api = create_app(Settings(_env_file=None, database_url=url, service_token=service_token))
+    service_token, staff_token, key, secret = (secrets.token_urlsafe(32) for _ in range(4))
+    ears, mouth = await asyncio.to_thread(speech, MODELS)
     async with (
-        api.router.lifespan_context(api),
-        httpx2.AsyncClient(
-            transport=httpx2.ASGITransport(app=api),
-            base_url="http://api",
-            headers={"Authorization": f"Bearer {service_token}"},
-        ) as http,
-        _livekit(key, secret) as livekit_url,
+        booking_api(url, service_token, staff_token) as api_url,
+        _livekit(key, secret) as livekit,
     ):
         desk = Desk(
-            businesses={str(id_): name for id_, name, _ in TENANTS},
-            http=http,
+            site=SITE,
+            api_url=api_url,
+            service_token=service_token,
             model=RecordedModel(AGENT_MODEL, "live", send=send),
-            ears=Ears(await asyncio.to_thread(whisper, MODELS / "whisper-small")),
-            mouth=Mouth(await asyncio.to_thread(kokoro, MODELS / "kokoro")),
+            ears=ears,
+            mouth=mouth,
             voice_detector=silero.VAD.load(),
-            livekit_url=livekit_url,
+            livekit_url=livekit,
             livekit_key=key,
             livekit_secret=secret,
-            livekit_script=MODELS / "livekit/livekit-client.js",
+            limits=limits or Limits(calls_per_visitor=100),
         )
         runner = web.AppRunner(desk.app())
         await runner.setup()
         site = web.TCPSite(runner, "127.0.0.1", 0)
         await site.start()
+        address = f"http://127.0.0.1:{runner.addresses[0][1]}"
         try:
-            yield f"http://127.0.0.1:{runner.addresses[0][1]}", desk, engine
+            yield Running(address, staff_token, desk, engine)
         finally:
             await runner.cleanup()
             await engine.dispose()
@@ -157,8 +163,10 @@ async def running(
 async def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--env-file", type=Path)
-    async with running(parser.parse_args().env_file) as (address, _, _):
-        print(f"\nCall the front desk at {address}   (Ctrl+C to stop)\n", flush=True)
+    async with running(parser.parse_args().env_file) as stack:
+        print(f"\nCall the front desk at {stack.address}")
+        print(f"Staff console: {stack.address}/staff   token for this run: {stack.staff_token}")
+        print("Ctrl+C to stop\n", flush=True)
         await asyncio.Event().wait()
 
 

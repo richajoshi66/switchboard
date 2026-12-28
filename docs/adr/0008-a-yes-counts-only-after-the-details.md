@@ -35,6 +35,6 @@ Option 3, on LiveKit for audio only.
 ## Consequences
 
 - The buttons are the way out when Hindi recognition fails on a single word.
-- CI does not run `room.py`, `desk.py` or the page. `scripts/call_check.py` does, with a synthetic caller over a real LiveKit server.
+- CI does not run `room.py` or `desk.py`. `scripts/call_check.py` does, with a synthetic caller over a real LiveKit server.
 - One call at a time. The speech models take most of a laptop's processor.
 - The media port listens on the laptop's network address, because WebRTC clients do not use loopback. Joining needs a token made for that call. Everything else listens on 127.0.0.1.

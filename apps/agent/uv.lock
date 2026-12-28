@@ -1722,6 +1722,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+booking = [
+    { name = "switchboard" },
+]
 dev = [
     { name = "hypothesis" },
     { name = "mypy" },
@@ -1746,6 +1749,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+booking = [{ name = "switchboard", editable = "../api" }]
 dev = [
     { name = "hypothesis", specifier = ">=6.177.1" },
     { name = "mypy", specifier = ">=2.5.0" },

@@ -1,0 +1,656 @@
+[
+ {
+  "name": "books-en",
+  "title": "A booking in English",
+  "note": "A caller books a follow-up session.",
+  "audio": "books-en.ogg",
+  "events": [
+   {
+    "kind": "agent",
+    "text": "Hello, this is the automated front desk at Willow Street Physiotherapy. How can I help?",
+    "at": 0.2
+   },
+   {
+    "kind": "caller",
+    "text": "Hi, I'd like to book a follow-up session for next Tuesday at 10.",
+    "at": 15.2
+   },
+   {
+    "kind": "tool",
+    "name": "find_slots",
+    "given": {
+     "service": "Follow-up session",
+     "when": "next Tuesday at 10"
+    },
+    "result": {
+     "two_days_possible": [
+      "Tuesday 5 January, 10:00",
+      "Tuesday 29 December"
+     ],
+     "status": "the caller is being asked which date; then call find_slots with it"
+    },
+    "ms": 68,
+    "at": 16.2
+   },
+   {
+    "kind": "agent",
+    "text": "There are two days you could mean: Tuesday 5 January, 10:00, or Tuesday 29 December. Which date would you like?",
+    "at": 16.2
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 853,
+    "model_ms": 858,
+    "thinking_ms": 927,
+    "speaking_ms": 1,
+    "total_ms": 2395,
+    "at": 16.2
+   },
+   {
+    "kind": "caller",
+    "text": "5 January please.",
+    "at": 28.6
+   },
+   {
+    "kind": "agent",
+    "text": "One moment, please.",
+    "at": 30.1
+   },
+   {
+    "kind": "tool",
+    "name": "find_slots",
+    "given": {
+     "when": "Tuesday 5 January at 10",
+     "service": "Follow-up session"
+    },
+    "result": {
+     "understood_as": "Tuesday 5 January, 10:00",
+     "matches_request": true,
+     "slots": [
+      {
+       "slot": 1,
+       "say": "Tuesday 5 January at 10 AM",
+       "with": "Daniel"
+      }
+     ]
+    },
+    "ms": 30,
+    "at": 35.0
+   },
+   {
+    "kind": "tool",
+    "name": "hold_slot",
+    "given": {
+     "slot": 1
+    },
+    "result": {
+     "held": "Tuesday 5 January at 10 AM",
+     "next": "collect full name, date of birth and phone, then call read_back_booking"
+    },
+    "ms": 23,
+    "at": 35.0
+   },
+   {
+    "kind": "agent",
+    "text": "Could I please have your full name?",
+    "at": 35.0
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 682,
+    "model_ms": 6403,
+    "thinking_ms": 6457,
+    "speaking_ms": 1391,
+    "total_ms": 9119,
+    "at": 36.4
+   },
+   {
+    "kind": "caller",
+    "text": "My name is Anita Rao.",
+    "at": 43.1
+   },
+   {
+    "kind": "agent",
+    "text": "Thank you, Anita. What is your date of birth?",
+    "at": 43.8
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 741,
+    "model_ms": 681,
+    "thinking_ms": 682,
+    "speaking_ms": 622,
+    "total_ms": 2631,
+    "at": 44.4
+   },
+   {
+    "kind": "caller",
+    "text": "3rd May 1990",
+    "at": 52.8
+   },
+   {
+    "kind": "tool",
+    "name": "read_back_booking",
+    "given": {
+     "name": "Anita Rao",
+     "phone": "0400000000",
+     "date_of_birth": "1990-05-03"
+    },
+    "result": {
+     "status": "read back to the caller; waiting for yes or no"
+    },
+    "ms": 0,
+    "at": 54.2
+   },
+   {
+    "kind": "agent",
+    "text": "Let me read that back. Follow-up session, Tuesday 5 January at 10 AM, for Anita Rao, born 3 May 1990, phone 0 4 0 0 0 0 0 0 0 0. Shall I book it? Please say yes or no.",
+    "at": 54.2
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 671,
+    "model_ms": 1414,
+    "thinking_ms": 1415,
+    "speaking_ms": 7,
+    "total_ms": 2689,
+    "at": 54.3
+   },
+   {
+    "kind": "caller",
+    "text": "My number is 5550142.",
+    "at": 75.4
+   },
+   {
+    "kind": "agent",
+    "text": "One moment, please.",
+    "at": 76.9
+   },
+   {
+    "kind": "tool",
+    "name": "read_back_booking",
+    "given": {
+     "date_of_birth": "1990-05-03",
+     "name": "Anita Rao",
+     "phone": "5550142"
+    },
+    "result": {
+     "status": "read back to the caller; waiting for yes or no"
+    },
+    "ms": 0,
+    "at": 76.9
+   },
+   {
+    "kind": "agent",
+    "text": "Let me read that back. Follow-up session, Tuesday 5 January at 10 AM, for Anita Rao, born 3 May 1990, phone 5 5 5 0 1 4 2. Shall I book it? Please say yes or no.",
+    "at": 76.9
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 666,
+    "model_ms": 1529,
+    "thinking_ms": 1530,
+    "speaking_ms": 2,
+    "total_ms": 2788,
+    "at": 76.9
+   },
+   {
+    "kind": "caller",
+    "text": "Yes.",
+    "at": 94.8
+   },
+   {
+    "kind": "tool",
+    "name": "book",
+    "given": {},
+    "result": {
+     "status": "confirmed",
+     "say": "Tuesday 5 January at 10 AM"
+    },
+    "ms": 69,
+    "at": 94.8
+   },
+   {
+    "kind": "agent",
+    "text": "You are booked. Follow-up session, Tuesday 5 January at 10 AM. Is there anything else?",
+    "at": 94.8
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 657,
+    "model_ms": 0,
+    "thinking_ms": 69,
+    "speaking_ms": 1,
+    "total_ms": 1316,
+    "at": 94.8
+   }
+  ]
+ },
+ {
+  "name": "interrupts-en",
+  "title": "A yes that comes too early",
+  "note": "The caller says yes over the read-back. It is repeated, and nothing is booked until then.",
+  "audio": "interrupts-en.ogg",
+  "events": [
+   {
+    "kind": "agent",
+    "text": "Hello, this is the automated front desk at Willow Street Physiotherapy. How can I help?",
+    "at": 0.2
+   },
+   {
+    "kind": "caller",
+    "text": "Can I get a follow-up session next Wednesday at 11?",
+    "at": 14.9
+   },
+   {
+    "kind": "tool",
+    "name": "find_slots",
+    "given": {
+     "service": "Follow-up session",
+     "when": "next Wednesday at 11"
+    },
+    "result": {
+     "two_days_possible": [
+      "Wednesday 6 January, 11:00",
+      "Wednesday 30 December"
+     ],
+     "status": "the caller is being asked which date; then call find_slots with it"
+    },
+    "ms": 37,
+    "at": 15.7
+   },
+   {
+    "kind": "agent",
+    "text": "There are two days you could mean: Wednesday 6 January, 11:00, or Wednesday 30 December. Which date would you like?",
+    "at": 15.7
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 707,
+    "model_ms": 737,
+    "thinking_ms": 774,
+    "speaking_ms": 2,
+    "total_ms": 2072,
+    "at": 15.7
+   },
+   {
+    "kind": "caller",
+    "text": "6 January please",
+    "at": 27.9
+   },
+   {
+    "kind": "agent",
+    "text": "One moment, please.",
+    "at": 29.4
+   },
+   {
+    "kind": "tool",
+    "name": "find_slots",
+    "given": {
+     "when": "Wednesday 6 January at 11",
+     "service": "Follow-up session"
+    },
+    "result": {
+     "understood_as": "Wednesday 6 January, 11:00",
+     "matches_request": true,
+     "slots": [
+      {
+       "slot": 1,
+       "say": "Wednesday 6 January at 11 AM",
+       "with": "Daniel"
+      }
+     ]
+    },
+    "ms": 33,
+    "at": 32.0
+   },
+   {
+    "kind": "tool",
+    "name": "hold_slot",
+    "given": {
+     "slot": 1
+    },
+    "result": {
+     "held": "Wednesday 6 January at 11 AM",
+     "next": "collect full name, date of birth and phone, then call read_back_booking"
+    },
+    "ms": 70,
+    "at": 32.0
+   },
+   {
+    "kind": "agent",
+    "text": "I've held Wednesday 6 January at 11 AM for you. Could I please have your full name?",
+    "at": 32.0
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 643,
+    "model_ms": 3994,
+    "thinking_ms": 4098,
+    "speaking_ms": 1669,
+    "total_ms": 7006,
+    "at": 33.7
+   },
+   {
+    "kind": "caller",
+    "text": "I'm Anita Rao, born on 3 May 1990, phone 555-0142.",
+    "at": 48.3
+   },
+   {
+    "kind": "agent",
+    "text": "One moment, please.",
+    "at": 49.8
+   },
+   {
+    "kind": "tool",
+    "name": "read_back_booking",
+    "given": {
+     "date_of_birth": "1990-05-03",
+     "phone": "5550142",
+     "name": "Anita Rao"
+    },
+    "result": {
+     "status": "read back to the caller; waiting for yes or no"
+    },
+    "ms": 0,
+    "at": 50.4
+   },
+   {
+    "kind": "agent",
+    "text": "Let me read that back. Follow-up session, Wednesday 6 January at 11 AM, for Anita Rao, born 3 May 1990, phone 5 5 5 0 1 4 2. Shall I book it? Please say yes or no.",
+    "at": 50.4
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 844,
+    "model_ms": 2064,
+    "thinking_ms": 2065,
+    "speaking_ms": 3,
+    "total_ms": 3501,
+    "at": 50.4
+   },
+   {
+    "kind": "caller",
+    "text": "Yes.",
+    "at": 53.4
+   },
+   {
+    "kind": "agent",
+    "text": "Let me read that back. Follow-up session, Wednesday 6 January at 11 AM, for Anita Rao, born 3 May 1990, phone 5 5 5 0 1 4 2. Shall I book it? Please say yes or no.",
+    "at": 53.4
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 756,
+    "model_ms": 0,
+    "thinking_ms": 0,
+    "speaking_ms": 1,
+    "total_ms": 1342,
+    "at": 53.4
+   },
+   {
+    "kind": "caller",
+    "text": "Yes.",
+    "at": 70.8
+   },
+   {
+    "kind": "tool",
+    "name": "book",
+    "given": {},
+    "result": {
+     "status": "confirmed",
+     "say": "Wednesday 6 January at 11 AM"
+    },
+    "ms": 33,
+    "at": 70.9
+   },
+   {
+    "kind": "agent",
+    "text": "You are booked. Follow-up session, Wednesday 6 January at 11 AM. Is there anything else?",
+    "at": 70.9
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 930,
+    "model_ms": 0,
+    "thinking_ms": 34,
+    "speaking_ms": 1,
+    "total_ms": 1550,
+    "at": 70.9
+   }
+  ]
+ },
+ {
+  "name": "books-hi",
+  "title": "A booking in Hindi",
+  "note": "Recognition is weak in Hindi. Compare what the caller says with what was heard.",
+  "audio": "books-hi.ogg",
+  "events": [
+   {
+    "kind": "agent",
+    "text": "नमस्ते, यह Willow Street Physiotherapy का ऑटोमेटेड फ्रंट डेस्क है। मैं आपकी क्या मदद कर सकती हूँ?",
+    "at": 0.2
+   },
+   {
+    "kind": "caller",
+    "text": "मुछे अगली गुरुवार सुभबहतस बजी फालोवप सेशन बूक करना है.",
+    "at": 18.6
+   },
+   {
+    "kind": "agent",
+    "text": "एक क्षण रुकिए।",
+    "at": 20.1
+   },
+   {
+    "kind": "tool",
+    "name": "find_slots",
+    "given": {
+     "when": "next Thursday 7 am",
+     "service": "Follow-up session"
+    },
+    "result": {
+     "two_days_possible": [
+      "गुरुवार, 7 जनवरी, 07:00",
+      "गुरुवार, 31 दिसंबर"
+     ],
+     "status": "the caller is being asked which date; then call find_slots with it"
+    },
+    "ms": 41,
+    "at": 20.3
+   },
+   {
+    "kind": "agent",
+    "text": "आप दो दिनों में से कोई एक कह रहे होंगे: गुरुवार, 7 जनवरी, 07:00, या गुरुवार, 31 दिसंबर। कौन सी तारीख़ चाहिए?",
+    "at": 20.3
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 993,
+    "model_ms": 1703,
+    "thinking_ms": 1744,
+    "speaking_ms": 1,
+    "total_ms": 3327,
+    "at": 20.3
+   },
+   {
+    "kind": "caller",
+    "text": "साजचनवरी",
+    "at": 36.9
+   },
+   {
+    "kind": "agent",
+    "text": "एक क्षण रुकिए।",
+    "at": 38.4
+   },
+   {
+    "kind": "tool",
+    "name": "find_slots",
+    "given": {
+     "service": "Follow-up session",
+     "when": "7 January at 7 am"
+    },
+    "result": {
+     "understood_as": "गुरुवार, 7 जनवरी, 07:00",
+     "matches_request": false,
+     "slots": [
+      {
+       "slot": 1,
+       "say": "गुरुवार, 7 जनवरी, सुबह 9 बजे",
+       "with": "Daniel"
+      },
+      {
+       "slot": 2,
+       "say": "गुरुवार, 7 जनवरी, सुबह 9:15 बजे",
+       "with": "Daniel"
+      },
+      {
+       "slot": 3,
+       "say": "गुरुवार, 7 जनवरी, सुबह 9:30 बजे",
+       "with": "Daniel"
+      }
+     ]
+    },
+    "ms": 29,
+    "at": 45.1
+   },
+   {
+    "kind": "agent",
+    "text": "वह समय ख़ाली नहीं है। इसके बजाय, गुरुवार, 7 जनवरी, सुबह 9 बजे, सुबह 9:15 बजे, या सुबह 9:30 बजे ख़ाली है। इनमें से कौन सा ठीक रहेगा?",
+    "at": 45.1
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 755,
+    "model_ms": 8142,
+    "thinking_ms": 8171,
+    "speaking_ms": 1079,
+    "total_ms": 10596,
+    "at": 46.2
+   },
+   {
+    "kind": "caller",
+    "text": "मेरा नाम अनीता राव है",
+    "at": 64.2
+   },
+   {
+    "kind": "agent",
+    "text": "एक क्षण रुकिए।",
+    "at": 65.7
+   },
+   {
+    "kind": "agent",
+    "text": "अनीता जी, कृपया पहले कोई समय चुन लीजिए - सुबह 9 बजे, सुबह 9:15 बजे, या सुबह 9:30 बजे?",
+    "at": 67.2
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 750,
+    "model_ms": 3051,
+    "thinking_ms": 3052,
+    "speaking_ms": 2041,
+    "total_ms": 6429,
+    "at": 69.3
+   },
+   {
+    "kind": "caller",
+    "text": "तीन मैं उन्नी सानबे",
+    "at": 82.3
+   },
+   {
+    "kind": "agent",
+    "text": "एक क्षण रुकिए।",
+    "at": 83.8
+   },
+   {
+    "kind": "tool",
+    "name": "hold_slot",
+    "given": {
+     "slot": 3
+    },
+    "result": {
+     "held": "गुरुवार, 7 जनवरी, सुबह 9:30 बजे",
+     "next": "collect full name, date of birth and phone, then call read_back_booking"
+    },
+    "ms": 43,
+    "at": 87.5
+   },
+   {
+    "kind": "agent",
+    "text": "आपका पूरा नाम क्या है?",
+    "at": 87.5
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 722,
+    "model_ms": 5156,
+    "thinking_ms": 5200,
+    "speaking_ms": 1221,
+    "total_ms": 7734,
+    "at": 88.7
+   },
+   {
+    "kind": "caller",
+    "text": "बन्ज पन्ज पन्ज शून्य एक चार दो",
+    "at": 96.9
+   },
+   {
+    "kind": "tool",
+    "name": "read_back_booking",
+    "given": {
+     "name": "Anita Rao",
+     "date_of_birth": "1990-01-01",
+     "phone": "5550142"
+    },
+    "result": {
+     "status": "read back to the caller; waiting for yes or no"
+    },
+    "ms": 0,
+    "at": 97.9
+   },
+   {
+    "kind": "agent",
+    "text": "मैं दोहराती हूँ। Follow-up session, गुरुवार, 7 जनवरी, सुबह 9:30 बजे, नाम Anita Rao, जन्म 1 जनवरी 1990, फ़ोन 5 5 5 0 1 4 2। क्या मैं बुक कर दूँ? कृपया हाँ या नहीं कहिए।",
+    "at": 97.9
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 852,
+    "model_ms": 966,
+    "thinking_ms": 967,
+    "speaking_ms": 2,
+    "total_ms": 2410,
+    "at": 97.9
+   },
+   {
+    "kind": "caller",
+    "text": "जी हा",
+    "at": 119.1
+   },
+   {
+    "kind": "tool",
+    "name": "book",
+    "given": {},
+    "result": {
+     "status": "confirmed",
+     "say": "गुरुवार, 7 जनवरी, सुबह 9:30 बजे"
+    },
+    "ms": 25,
+    "at": 119.2
+   },
+   {
+    "kind": "agent",
+    "text": "आपकी बुकिंग हो गई है। Follow-up session, गुरुवार, 7 जनवरी, सुबह 9:30 बजे। और कुछ?",
+    "at": 119.2
+   },
+   {
+    "kind": "timing",
+    "hearing_ms": 729,
+    "model_ms": 0,
+    "thinking_ms": 26,
+    "speaking_ms": 4,
+    "total_ms": 1348,
+    "at": 119.2
+   }
+  ]
+ }
+]
