@@ -27,6 +27,9 @@ pythonpath = ["scripts", "."]
 addopts = [
   "--strict-markers",
   "--strict-config",
+  # Three workers, each with a database of its own (tests/conftest.py).
+  "--numprocesses=3",
+  "--dist=loadgroup",
   "--cov=switchboard",
   "--cov-branch",
   "--cov-report=term-missing",
@@ -74,6 +77,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.8.0",
     "ruff>=0.17.8",
     "types-python-dateutil>=2.9.0",
 ]
