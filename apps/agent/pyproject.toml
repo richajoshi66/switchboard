@@ -5,7 +5,7 @@ description = "A voice front desk that cannot double-book: the voice agent."
 requires-python = ">=3.13,<3.14"
 license = "Apache-2.0"
 authors = [{ name = "Richa Joshi" }]
-dependencies = ["numpy>=2.0.2"]
+dependencies = ["httpx2>=2.18", "numpy>=2.0.2"]
 
 [build-system]
 requires = ["hatchling"]
@@ -24,14 +24,24 @@ speech = [
     "onnxruntime>=1.32.0",
 ]
 dev = [
+    # The real booking API, in process, so the agent is tested against it and not a copy.
+    "switchboard",
+    "hypothesis>=6.177.1",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
 
+[tool.uv.sources]
+switchboard = { path = "../api", editable = true }
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = [".", "../api/scripts"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 addopts = ["--strict-markers", "--strict-config", "--cov=switchboard_agent", "--cov-branch", "--cov-report=term-missing", "--cov-fail-under=90"]
 filterwarnings = ["error"]
 
@@ -51,12 +61,15 @@ ban-relative-imports = "all"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+"src/switchboard_agent/guards.py" = ["SIM905"]
+"scripts/record_calls.py" = ["E402"]  # it uses the tests' calls, so it sets the path first
 
 [tool.mypy]
 strict = true
+plugins = ["pydantic.mypy"]
 python_version = "3.13"
 files = ["src", "scripts", "tests"]
-mypy_path = ["src"]
+mypy_path = ["src", ".", "../api/scripts"]
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]

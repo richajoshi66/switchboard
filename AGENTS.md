@@ -23,8 +23,14 @@ apps/api/
 ├── scripts/               # check_architecture.py, dev_db.py, race.py
 └── tests/                 # unit/, db/ (real PostgreSQL), guardrails/ (canaries)
 apps/agent/
-├── src/switchboard_agent/speech/   # hearing.py, speaking.py, text.py (pure)
-├── scripts/               # fetch_models.py (pinned downloads), bench_speech.py
+├── src/switchboard_agent/
+│   ├── conversation.py    # one call: turns, tools, read-back, the change itself
+│   ├── guards.py phrases.py                # pure: what counts as yes; what code says
+│   ├── tools.py prompts/  # what the model is told
+│   ├── model.py booking_api.py settings.py # Gemini with recordings; the booking API
+│   └── speech/            # hearing.py, speaking.py, text.py (pure)
+├── scripts/               # fetch_models.py, bench_speech.py, record_calls.py
+├── recordings/            # the model's committed answers
 ├── results/               # committed measurements
 └── models.lock.json       # the SHA-256 of every downloaded file
 ```
@@ -55,6 +61,9 @@ apps/agent/
 | 20 | A caller sees and changes only appointments of the person they verified as; three tries a call | `tests/api/test_calls.py` |
 | 21 | A time phrase with any word left over is refused, never guessed | `test_dates.py` |
 | 22 | Every API route but `/health` needs the service token | `tests/api/test_calls.py` |
+| 23 | No booking is made, moved or cancelled without a clear yes to a read-back spoken by code | `apps/agent/tests/test_conversation.py`, with a random stand-in model |
+| 24 | An emergency goes to a person without asking the model | `apps/agent/tests/test_conversation.py` |
+| 25 | CI never calls the model; a request with no recording fails | `test_recorded_calls.py`, `test_model.py` |
 
 ## Practice
 

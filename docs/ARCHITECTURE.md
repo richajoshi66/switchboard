@@ -1,6 +1,6 @@
 # Architecture
 
-What exists today is the booking engine, a Python package over PostgreSQL, and an HTTP API over it that ties every request to one phone call ([ADR 6](adr/0006-the-server-decides-the-model-relays.md)). The voice agent and the console will use the API, and neither will write appointments itself.
+What exists today is the booking engine, a Python package over PostgreSQL, and an HTTP API over it that ties every request to one phone call ([ADR 6](adr/0006-the-server-decides-the-model-relays.md)). The agent uses that API and writes no appointments itself. The console will do the same.
 
 ```mermaid
 flowchart LR
@@ -41,8 +41,26 @@ Each appointment stores two ranges. `during` is what the customer is told. `bloc
 6. **Write.** The constraint has the last word. If it refuses, everything rolls back, the key included, and the caller gets the next three free times.
 7. **Record** it in the audit log, in the same transaction.
 
+## One turn of the conversation
+
+```mermaid
+flowchart TD
+    H["What the caller said"] --> E{"Emergency?"}
+    E -- yes --> P["A person takes over"]
+    E -- no --> W{"Waiting for a yes?"}
+    W -- "clear yes" --> D["Code makes the change<br/>and says it is done"]
+    W -- "no, or something else" --> M["The model answers or calls tools"]
+    W -- "not waiting" --> M
+    M -- "proposes a change" --> R["Code reads the details back"]
+    M -- speaks --> A["The caller hears it"]
+    R --> A
+```
+
+The model has no path to "makes the change" that skips the caller ([ADR 7](adr/0007-the-model-cannot-book.md)).
+
 ## The hard parts
 
+- **A model that must not be trusted with the last step:** [ADR 7](adr/0007-the-model-cannot-book.md).
 - **Overlap under concurrency:** [ADR 2](adr/0002-a-constraint-for-safety-a-lock-for-order.md).
 - **Retries that arrive late:** [ADR 3](adr/0003-idempotency-keys-for-every-change.md).
 - **Days that are 23 or 25 hours long:** [ADR 4](adr/0004-local-rules-real-slots.md).
