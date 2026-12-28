@@ -72,6 +72,10 @@ class BookingEngine:
             now = await self._clock.now(conn)
             return await find_slots(conn, tenant_id, service_id, span, now, limit, provider_id)
 
+    async def get(self, tenant_id: UUID, appointment_id: UUID) -> Appointment:
+        async with self._engine.connect() as conn:
+            return await self._existing(conn, tenant_id, appointment_id)
+
     async def hold(
         self,
         tenant_id: UUID,
@@ -80,6 +84,7 @@ class BookingEngine:
         service_id: UUID,
         starts_at: datetime,
         created_via: Channel = "voice",
+        call_id: UUID | None = None,
     ) -> Booking:
         """Reserve a slot for a few minutes while the caller decides."""
         starts_at = _instant(starts_at)
@@ -100,7 +105,7 @@ class BookingEngine:
                 hold_expires_at=now + self._hold_for,
             )
             await repository.release_expired_holds(conn, tenant_id, provider_id, blocked, now)
-            await repository.insert_hold(conn, tenant_id, hold, blocked, created_via)
+            await repository.insert_hold(conn, tenant_id, hold, blocked, created_via, call_id)
             await repository.record(conn, tenant_id, hold, "held", now)
             return hold
 

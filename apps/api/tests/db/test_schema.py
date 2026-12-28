@@ -140,7 +140,7 @@ async def test_migrations_go_down_and_up_again(
             await asyncio.to_thread(move, config, "head" if step == "up" else "base")
         engine = create_async_engine(url)
         tables = "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'"
-        assert (await run(engine, tables))[0][0] == 11  # ten of ours and Alembic's own
+        assert (await run(engine, tables))[0][0] == 14  # thirteen of ours and Alembic's own
         await engine.dispose()
     finally:
         async with admin.connect() as conn:

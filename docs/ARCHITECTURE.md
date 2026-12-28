@@ -1,6 +1,6 @@
 # Architecture
 
-What exists today is the booking engine: a Python package over PostgreSQL. The API, the voice agent and the console will call it, and none of them will write appointments themselves.
+What exists today is the booking engine, a Python package over PostgreSQL, and an HTTP API over it that ties every request to one phone call ([ADR 6](adr/0006-the-server-decides-the-model-relays.md)). The voice agent and the console will use the API, and neither will write appointments itself.
 
 ```mermaid
 flowchart LR

@@ -2,7 +2,7 @@
 
 A voice front desk that cannot double-book, to be tested by simulated callers in English and Hindi.
 
-**Status: the booking engine is built, and local speech in and out works on its own. There is no conversation, API or web page yet.** Everything below describes what exists today.
+**Status: the booking engine and its API are built, and local speech in and out works on its own. There is no conversation or web page yet.** Everything below describes what exists today.
 
 | Headline metric | Result | How it is measured |
 |---|---|---|
@@ -27,6 +27,8 @@ Every line is enforced by a test that runs in CI, except the speech timings, whi
 - **Random sequences match a model.** 80 generated sequences of up to 30 holds, confirms, moves, cancels, retries and waits run against the real database. After each step the answer and the stored rows must match a separate, simpler model.
 - **Tenants are kept apart by foreign keys.** Each one carries the tenant, so a row cannot point into another business.
 
+- **"Next Friday after work" is read by code, not by the model.** English, Hindi and mixed phrases. If any word is not understood it refuses instead of guessing.
+- **Callers can touch only their own bookings.** The API ties every request to a phone call, gives three tries at name and date of birth, and answers "no such appointment" for other people's ([ADR 6](docs/adr/0006-the-server-decides-the-model-relays.md)).
 - **Speech runs locally, in English and Hindi**, with Whisper and Kokoro. Encoding only what the caller said, and not 30 seconds of padding, cut hearing a turn from 4.1 s to 0.8 s. A detector catches Whisper repeating itself and listens again ([ADR 5](docs/adr/0005-local-speech-and-what-it-costs.md)).
 
 ## Run it locally
@@ -42,6 +44,14 @@ uv run python scripts/race.py        # the race for one slot, with and without t
 uv run python scripts/dev_db.py stop
 ```
 
+To run the API, put `SWITCHBOARD_DATABASE_URL` (printed by `dev_db.py start`) and `SWITCHBOARD_SERVICE_TOKEN` in `apps/api/.env`, then:
+
+```sh
+uv run alembic upgrade head
+uv run python -m switchboard.demo    # two fictional businesses
+uv run uvicorn --factory switchboard.main:create_app --port 0
+```
+
 Speech needs about 1.1 GB of disk:
 
 ```sh
@@ -54,7 +64,8 @@ uv run --group speech python scripts/bench_speech.py
 ## Limitations
 
 - **Hindi recognition is poor:** 24 of 48 words wrong on clean synthetic speech, against 0 of 50 in English.
-- No conversation, HTTP API or interface yet, and no seeded businesses.
+- No conversation or interface yet.
+- Name and date of birth are weak proof of identity. Real use would need a code sent to the caller's phone.
 - A provider's hours on one day cannot cross midnight; use two rules.
 - If opening hours change after a booking, the booking stands. Nothing flags it for staff yet.
 - The constraint covers overlaps only. "Inside opening hours" is checked by the application, under the lock.
