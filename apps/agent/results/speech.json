@@ -1,0 +1,132 @@
+{
+  "machine": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "date": "2026-12-28",
+  "en": {
+    "hear_seconds": {
+      "median": 0.81,
+      "slowest": 0.84
+    },
+    "hear_seconds_full_window": {
+      "median": 4.1,
+      "slowest": 5.82
+    },
+    "heard_again_after_a_loop": 0,
+    "words": 50,
+    "word_errors": 0,
+    "word_errors_full_window": 0,
+    "speak_seconds_to_first_clause": {
+      "median": 1.58,
+      "slowest": 1.73
+    },
+    "speak_seconds_whole_reply": {
+      "median": 3.85,
+      "slowest": 4.07
+    },
+    "transcripts": [
+      {
+        "said": "Yes.",
+        "heard": "Yes."
+      },
+      {
+        "said": "No, thank you.",
+        "heard": "No, thank you."
+      },
+      {
+        "said": "Yes, that works for me.",
+        "heard": "Yes, that works for me."
+      },
+      {
+        "said": "The second one.",
+        "heard": "The second one."
+      },
+      {
+        "said": "Next Tuesday after four.",
+        "heard": "next Tuesday after four."
+      },
+      {
+        "said": "Can I speak to a person?",
+        "heard": "Can I speak to a person?"
+      },
+      {
+        "said": "I'd like to book an appointment for next Friday afternoon.",
+        "heard": "I'd like to book an appointment for next Friday afternoon."
+      },
+      {
+        "said": "My name is Anita Rao.",
+        "heard": "My name is Anita Rao."
+      },
+      {
+        "said": "Actually, can we make it Thursday instead?",
+        "heard": "Actually, can we make it Thursday instead?"
+      },
+      {
+        "said": "I need to cancel my appointment.",
+        "heard": "I need to cancel my appointment."
+      }
+    ]
+  },
+  "hi": {
+    "hear_seconds": {
+      "median": 1.18,
+      "slowest": 6.9
+    },
+    "hear_seconds_full_window": {
+      "median": 4.75,
+      "slowest": 5.22
+    },
+    "heard_again_after_a_loop": 1,
+    "words": 48,
+    "word_errors": 24,
+    "word_errors_full_window": 22,
+    "speak_seconds_to_first_clause": {
+      "median": 1.8,
+      "slowest": 1.93
+    },
+    "speak_seconds_whole_reply": {
+      "median": 4.82,
+      "slowest": 4.93
+    },
+    "transcripts": [
+      {
+        "said": "हाँ।",
+        "heard": "हाई"
+      },
+      {
+        "said": "जी नहीं।",
+        "heard": "जी नही"
+      },
+      {
+        "said": "हाँ, यह ठीक है।",
+        "heard": "एंजा तीके"
+      },
+      {
+        "said": "दूसरा वाला।",
+        "heard": "2. वाला"
+      },
+      {
+        "said": "अगले मंगलवार को चार बजे के बाद।",
+        "heard": "अगले मंगल्वार को चार बजी के बाद"
+      },
+      {
+        "said": "मुझे किसी से बात करनी है।",
+        "heard": "मुझे किसी से बात करनी है"
+      },
+      {
+        "said": "मुझे अगले शुक्रवार दोपहर को अपॉइंटमेंट चाहिए।",
+        "heard": "मुजे अगली शुक्रवार दोपार को अपविंट में चाहिए."
+      },
+      {
+        "said": "मेरा नाम अनीता राव है।",
+        "heard": "मेरा नाम अनीता राव है"
+      },
+      {
+        "said": "क्या हम इसे गुरुवार को कर सकते हैं?",
+        "heard": "क्या हम इसे गुरुवार को कर सकते है?"
+      },
+      {
+        "said": "मुझे अपना अपॉइंटमेंट रद्द करना है।",
+        "heard": "मुजी अपना अपुईच्मिछ्मिछ्रद करना है"
+      }
+    ]
+  }
+}

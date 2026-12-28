@@ -20,6 +20,11 @@ apps/api/
 ├── migrations/            # Alembic, plain SQL
 ├── scripts/               # check_architecture.py, dev_db.py, race.py
 └── tests/                 # unit/, db/ (real PostgreSQL), guardrails/ (canaries)
+apps/agent/
+├── src/switchboard_agent/speech/   # hearing.py, speaking.py, text.py (pure)
+├── scripts/               # fetch_models.py (pinned downloads), bench_speech.py
+├── results/               # committed measurements
+└── models.lock.json       # the SHA-256 of every downloaded file
 ```
 
 ## Rules
@@ -43,9 +48,12 @@ apps/api/
 | 15 | Database tests fail without a database; they are never skipped | `tests/conftest.py` |
 | 16 | Code is lint-clean, formatted and passes mypy strict; coverage stays at or above 90% | `pr.yml`, `pyproject.toml` |
 | 17 | No secrets in the repository, no dependency with a known vulnerability | gitleaks in pre-commit and CI; `pip-audit` in CI |
+| 18 | A transcript that loops never reaches the conversation | `apps/agent/tests/test_speech.py` |
+| 19 | Downloaded models match a committed checksum | `fetch_models.py` deletes the file and fails |
 
 ## Practice
 
 - Work on a branch, open a pull request, and merge when CI is green.
+- Before pushing, scan the commits for secrets: `uvx pre-commit run gitleaks-history --hook-stage manual`. The plain `gitleaks` hook sees staged changes only.
 - The README claims only what CI enforces or a committed evaluation reproduces. Anything else is marked "not run yet".
 - When you add a behaviour that protects a booking, break it on purpose once and see a test fail.
