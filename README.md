@@ -8,7 +8,7 @@ A voice front desk that cannot double-book, to be tested by simulated callers in
 |---|---|---|
 | Double-bookings when 200 callers ask for one slot at once | **0**: one booking, 199 clean refusals | [`test_concurrency.py`](apps/api/tests/db/test_concurrency.py), 200 open connections to a real PostgreSQL 18, on every pull request |
 | Task success across 80 simulated calls | not run yet | milestone 3 |
-| Wait from the caller's last word to the first sound of the answer | **Median 4.9 s in English (10 turns) and 5.2 s in Hindi (6 turns)**; slowest 8.4 s and 9.3 s. The 800 ms target is missed by a wide margin | [`call_check.py`](apps/agent/scripts/call_check.py): a synthetic caller over a real LiveKit server, all on one laptop CPU, with the free Gemini API. [Results](apps/agent/results/calls.json) |
+| Wait from the caller's last word to the first sound of the answer | **Median 4.4 s in English (10 turns) and 4.9 s in Hindi (6 turns)**; slowest 8.1 s and 7.5 s. The 800 ms target is missed by a wide margin | [`call_check.py`](apps/agent/scripts/call_check.py): a synthetic caller over a real LiveKit server, all on one laptop CPU, with the free Gemini API. [Results](apps/agent/results/calls.json) |
 
 ## Why this exists
 
@@ -86,8 +86,9 @@ uv run --group speech python scripts/call_check.py --env-file path/to/.env    # 
 
 ## Limitations
 
-- **Hindi recognition is poor:** 24 of 48 words wrong on clean synthetic speech, against 0 of 50 in English. In the one measured Hindi call it heard 3 May as 3 September, and the call ended without a booking.
+- **Hindi recognition is poor:** 24 of 48 words wrong on clean synthetic speech, against 0 of 50 in English. In the measured Hindi call it booked 9:00 instead of 10:00, with the wrong birth year. The read-back said both, but the synthetic caller agrees to everything.
 - **It answers slowly.** The largest part of the wait is the model, often called twice in a turn. Nothing fills the silence yet.
+- **A vague yes can pick the wrong day.** Asked "Tuesday the 29th or the 5th?", a caller who just says "yes" gets whichever day the model picks. Only the read-back stands between that and a booking. In both measured English calls it was not the day this project's own rule for "next Tuesday" means.
 - One call at a time.
 - The words of a call go to Google's Gemini API. The audio does not leave the machine.
 - Name and date of birth are weak proof of identity. Real use would need a code sent to the caller's phone.
