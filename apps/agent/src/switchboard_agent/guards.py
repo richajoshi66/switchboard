@@ -7,7 +7,7 @@ Answer = Literal["yes", "no", "other"]
 
 _YES = frozenset(
     "yes yeah yep yup sure ok okay correct right perfect great fine confirm confirmed please "
-    "हाँ हां जी ठीक सही बिल्कुल बिलकुल कर दो दीजिए दीजिये करो "
+    "हाँ हां हा जी ठीक सही बिल्कुल बिलकुल कर दो दीजिए दीजिये करो "
     "haan han ji theek thik sahi bilkul".split()
 )
 _NO = frozenset(
@@ -23,7 +23,7 @@ _NEUTRAL = frozenset(
 _EMERGENCY = re.compile(
     r"emergency|chest pain|heart attack|stroke|can(?:'|no)?t breathe|not breathing|"
     r"unconscious|passed out|overdose|suicid|kill myself|bleeding (?:badly|heavily|a lot)|"
-    r"on fire|smoke (?:from|in)|"
+    r"on fire|(?:is|'s) (?:a )?fire\b|caught fire|gas leak|smoke (?:from|in)|"
     r"इमरजेंसी|आपातकाल|सीने में दर्द|दिल का दौरा|सा[ंँ]स नहीं|बेहोश|खून बह|आग लग|"
     r"seene mein dard|saans nahi|behosh",
     re.IGNORECASE,

@@ -15,21 +15,28 @@ _TEXT: dict[str, dict[Language, str]] = {
         "hi": "नमस्ते, यह {business} का ऑटोमेटेड फ्रंट डेस्क है। मैं आपकी क्या मदद कर सकती हूँ?",
     },
     "read_back_book": {
-        "en": "Let me read that back. {service}, {when}, for {name}, born {born}, phone {phone}. "
-        "Shall I book it? Please say yes or no.",
-        "hi": "मैं दोहराती हूँ। {service}, {when}, नाम {name}, जन्म {born}, फ़ोन {phone}। "
-        "क्या मैं बुक कर दूँ? कृपया हाँ या नहीं कहिए।",
+        "en": "Let me read that back. {service}, {when}, for {name}, born {born}, phone {phone}.",
+        "hi": "मैं दोहराती हूँ। {service}, {when}, नाम {name}, जन्म {born}, फ़ोन {phone}।",
+    },
+    "ask_book": {
+        "en": "Shall I book it? Please say yes or no.",
+        "hi": "क्या मैं बुक कर दूँ? कृपया हाँ या नहीं कहिए।",
     },
     "read_back_move": {
-        "en": "I would move your {service} from {old} to {when}. "
-        "Shall I do that? Please say yes or no.",
-        "hi": "मैं आपका {service} {old} से बदलकर {when} कर दूँगी। "
-        "क्या मैं कर दूँ? कृपया हाँ या नहीं कहिए।",
+        "en": "I would move your {service} from {old} to {when}.",
+        "hi": "मैं आपका {service} {old} से बदलकर {when} कर दूँगी।",
+    },
+    "ask_move": {
+        "en": "Shall I do that? Please say yes or no.",
+        "hi": "क्या मैं कर दूँ? कृपया हाँ या नहीं कहिए।",
     },
     "read_back_cancel": {
-        "en": "I would cancel your {service} on {old}. Shall I do that? Please say yes or no.",
-        "hi": "मैं आपका {service}, {old} वाला, रद्द कर दूँगी। क्या मैं कर दूँ? "
-        "कृपया हाँ या नहीं कहिए।",
+        "en": "I would cancel your {service} on {old}.",
+        "hi": "मैं आपका {service}, {old} वाला, रद्द कर दूँगी।",
+    },
+    "ask_cancel": {
+        "en": "Shall I do that? Please say yes or no.",
+        "hi": "क्या मैं कर दूँ? कृपया हाँ या नहीं कहिए।",
     },
     "done_book": {
         "en": "You are booked. {service}, {when}. Is there anything else?",
@@ -50,6 +57,10 @@ _TEXT: dict[str, dict[Language, str]] = {
     "not_heard": {
         "en": "Sorry, I didn't catch that. Could you say it again?",
         "hi": "माफ़ कीजिए, मैं सुन नहीं पाई। क्या आप फिर से कहेंगे?",
+    },
+    "no_answer": {
+        "en": "I can't hear you, so I will hang up now. Please call again any time.",
+        "hi": "मुझे आपकी आवाज़ नहीं आ रही, इसलिए मैं फ़ोन रख रही हूँ। कृपया फिर से कॉल कीजिए।",
     },
     "emergency": {
         "en": "If anyone is in danger, please hang up and call the emergency services now. "

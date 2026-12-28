@@ -56,6 +56,8 @@ flowchart TD
     R --> A
 ```
 
+On a call, `phone.py` plays the answers and tells the conversation whether the details were heard to the end. Until then a yes repeats them ([ADR 8](adr/0008-a-yes-counts-only-after-the-details.md)). `room.py` connects that to LiveKit, which carries the audio and decides when the caller has stopped.
+
 The model has no path to "makes the change" that skips the caller ([ADR 7](adr/0007-the-model-cannot-book.md)).
 
 ## The hard parts
