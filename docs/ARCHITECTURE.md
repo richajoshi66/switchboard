@@ -1,0 +1,48 @@
+# Architecture
+
+What exists today is the booking engine: a Python package over PostgreSQL. The API, the voice agent and the console will call it, and none of them will write appointments themselves.
+
+```mermaid
+flowchart LR
+    C["Caller of the engine"] --> B["booking.py<br/>hold, confirm, reschedule, cancel"]
+    C --> S["search.py<br/>free slots, read-only"]
+    B --> P["availability.py, slots.py, localtime.py<br/>pure: rules to slots"]
+    S --> P
+    B --> R["repository.py<br/>SQL"]
+    S --> R
+    R --> PG[("PostgreSQL<br/>no_double_booking")]
+```
+
+## The life of an appointment
+
+```mermaid
+stateDiagram-v2
+    [*] --> held: hold
+    held --> confirmed: confirm, before it expires
+    held --> expired: someone needs the slot
+    held --> cancelled: cancel
+    confirmed --> confirmed: reschedule
+    confirmed --> cancelled: cancel, before it starts
+```
+
+`completed` and `no_show` exist in the schema for the staff console. Nothing sets them yet.
+
+A hold is dead the moment `hold_expires_at` passes, even while its row still says `held`: searching ignores it and confirming refuses it. The row changes to `expired` only when another booking needs the time, inside that booking's transaction.
+
+Each appointment stores two ranges. `during` is what the customer is told. `blocked` adds the service's buffer, and is what may not overlap.
+
+## One transaction, step by step
+
+1. **Claim the key.** Insert the idempotency key. If it exists, return that appointment as it is now. A twin request waits here until the first one ends.
+2. **Lock the providers**, in id order. Others booking the same provider queue here.
+3. **Read the time** from the database with `clock_timestamp()`. PostgreSQL's `now()` is when the transaction began, which is stale after a wait.
+4. **Check** that the business offers that exact start.
+5. **Release** expired holds in the way.
+6. **Write.** The constraint has the last word. If it refuses, everything rolls back, the key included, and the caller gets the next three free times.
+7. **Record** it in the audit log, in the same transaction.
+
+## The hard parts
+
+- **Overlap under concurrency:** [ADR 2](adr/0002-a-constraint-for-safety-a-lock-for-order.md).
+- **Retries that arrive late:** [ADR 3](adr/0003-idempotency-keys-for-every-change.md).
+- **Days that are 23 or 25 hours long:** [ADR 4](adr/0004-local-rules-real-slots.md).
