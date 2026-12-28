@@ -91,6 +91,42 @@ jobs:
           uv export --locked --all-groups --no-emit-project --no-emit-package switchboard --format requirements-txt -o requirements.audit.txt
           uvx pip-audit --requirement requirements.audit.txt --require-hashes --disable-pip
 
+  web:
+    name: Web quality gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Dependency audit
+        run: pnpm audit --audit-level high
+
+  container:
+    name: Hosted demo starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build, speech models included
+        run: docker build --file deploy/Dockerfile --tag switchboard .
+      - name: Start it and open the site
+        run: sh deploy/smoke.sh
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

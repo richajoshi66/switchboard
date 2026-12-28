@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from switchboard_agent.phrases import openings
 from switchboard_agent.speech.hearing import FULL_WINDOW, RATE, Audio, Ears, Language
 from switchboard_agent.speech.speaking import Mouth
 from switchboard_agent.speech.text import clauses, looks_looped
@@ -99,3 +100,22 @@ def test_stopping_the_mouth_stops_the_work() -> None:
     next(speech)
 
     assert made == ["You are booked for Friday."]
+
+
+def test_words_said_in_every_call_are_made_once() -> None:
+    made: list[str] = []
+
+    def synthesise(text: str, _language: Language) -> Audio:
+        made.append(text)
+        return np.full(1, len(made), np.float32)
+
+    mouth = Mouth(synthesise)
+    mouth.learn(openings("en"), "en")
+    assert "Let me read that back." in made
+    assert not any("{" in text for text in made)
+    learned = len(made)
+    spoken = list(mouth.say("Let me read that back. Session, Friday at ten.", "en"))
+    assert made[learned:] == ["Session, Friday at ten."]
+    assert spoken[0][0] == made.index("Let me read that back.") + 1
+    list(mouth.say("Let me read that back.", "hi"))
+    assert made[-1] == "Let me read that back."  # an English voice does not answer in Hindi

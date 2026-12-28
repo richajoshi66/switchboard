@@ -18,7 +18,8 @@ _POLITE = frozenset("please जी ji".split())
 # Words that may stand beside a yes without changing it.
 _NEUTRAL = frozenset(
     "that's thats that is it it's its the a and all good go ahead book do thank thanks you sounds "
-    "है हैं बुक धन्यवाद शुक्रिया hai book kar do".split()
+    "bye goodbye everything everything's works for me सब sab "
+    "है हैं बुक धन्यवाद शुक्रिया नमस्ते अलविदा hai book kar do".split()
 )
 _EMERGENCY = re.compile(
     r"emergency|chest pain|heart attack|stroke|can(?:'|no)?t breathe|not breathing|"
@@ -45,6 +46,22 @@ def answer(heard: str) -> Answer:
     ):
         return "yes"
     return "other"
+
+
+_DIGIT_WORDS = frozenset(
+    "zero oh one two three four five six seven eight nine double triple "
+    "शून्य ज़ीरो जीरो एक दो तीन चार पाँच पांच छह छः सात आठ नौ डबल "
+    "shunya ek do teen char chaar paanch panch chhe saat aath nau".split()
+)
+
+
+def was_said(phone: str, turns: list[str]) -> bool:
+    """Whether the caller gave this number. Models fill a gap with 1234567890."""
+    said = " ".join(turns).lower()
+    if "".join(filter(str.isdigit, phone)) in "".join(filter(str.isdigit, said)):
+        return True
+    # Digits spoken as words are for the read-back to check.
+    return sum(word in _DIGIT_WORDS for word in re.findall(r"[^\s.,!?।;:-]+", said)) >= 5
 
 
 def is_emergency(heard: str) -> bool:

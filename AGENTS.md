@@ -13,6 +13,7 @@ apps/api/
 │   │                      # clock.py: the only reader of the time
 │   ├── main.py demo.py    # the API; two fictional businesses
 │   ├── features/calls/    # routes, rules and SQL for one phone call
+│   ├── features/console/  # the public calendar, and what staff see and do
 │   └── scheduling/
 │       ├── intervals.py localtime.py availability.py slots.py dates.py spoken.py   # pure
 │       ├── search.py      # finding free slots, read-only
@@ -29,13 +30,17 @@ apps/agent/
 │   ├── tools.py prompts/  # what the model is told
 │   ├── model.py booking_api.py settings.py # Gemini with recordings; the booking API
 │   ├── phone.py           # the call out loud: interruptions, timings, the log
-│   ├── room.py desk.py page.html           # LiveKit, the web server, the call page
+│   ├── room.py desk.py limits.py           # LiveKit, the web server, who may call
+│   ├── serve.py           # the hosted demo: everything in one process
 │   └── speech/            # hearing.py, speaking.py, text.py (pure)
-├── scripts/               # fetch_models.py, bench_speech.py, record_calls.py,
+├── evals/                 # 80 simulated callers, graded by the database
+├── scripts/               # fetch_models.py, bench_speech.py,
 │                          # demo.py (the whole stack), call_check.py (a synthetic caller)
 ├── recordings/            # the model's committed answers
 ├── results/               # committed measurements
 └── models.lock.json       # the SHA-256 of every downloaded file
+apps/web/                  # React: call, recorded calls, results, staff console
+deploy/                    # the container and its smoke test
 ```
 
 ## Rules
@@ -66,8 +71,14 @@ apps/agent/
 | 22 | Every API route but `/health` needs the service token | `tests/api/test_calls.py` |
 | 23 | No booking is made, moved or cancelled without a clear yes to a read-back spoken by code | `apps/agent/tests/test_conversation.py`, with a random stand-in model |
 | 24 | An emergency goes to a person without asking the model | `apps/agent/tests/test_conversation.py` |
-| 25 | CI never calls the model; a request with no recording fails | `test_recorded_calls.py`, `test_model.py` |
+| 25 | CI never calls the model; a request with no recording fails | `test_evaluation.py`, `test_model.py` |
 | 26 | A yes counts only after the details played to the end, or from the button beside them | `apps/agent/tests/test_phone.py` |
+| 27 | The published evaluation replays to the same verdicts, and a call the quota stopped is "not run" | `apps/agent/tests/test_evaluation.py` |
+| 28 | The public calendar shows no names; staff routes need the staff token and refuse the agent's | `apps/api/tests/api/test_console.py` |
+| 29 | A call is refused when the line is busy, the visitor has had three, or the day's minutes are gone | `apps/agent/tests/test_limits.py` |
+| 30 | Emptying the demo refuses a database with any business that is not fictional | `apps/api/tests/db/test_demo.py` |
+| 31 | Pages pass an automated accessibility check (axe, without colour contrast) | `apps/web/test/pages.test.tsx` |
+| 32 | A phone number, or in English a name, that the caller has not said is refused | `test_guards.py`, `test_conversation.py` |
 
 ## Practice
 

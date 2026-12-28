@@ -146,14 +146,6 @@ async def add_event(
     )
 
 
-async def events(conn: AsyncConnection, call_id: UUID) -> list[Row[Any]]:
-    found = await conn.execute(
-        text("SELECT kind, body, at FROM call_events WHERE call_id = :call ORDER BY id"),
-        {"call": call_id},
-    )
-    return list(found.all())
-
-
 async def hand_off(
     conn: AsyncConnection, tenant_id: UUID, call_id: UUID, reason: str, summary: str, now: datetime
 ) -> None:

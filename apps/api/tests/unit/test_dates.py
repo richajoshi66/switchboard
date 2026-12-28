@@ -24,6 +24,8 @@ def d(day: int, month: int = 3, year: int = 2027) -> date:
         ("Friday", d(12), d(12)),
         ("on Wednesday", d(17), d(17)),
         ("this Wednesday", d(10), d(10)),
+        ("this Friday March 12th", d(12), d(12)),
+        ("next Friday the 19th of March", d(19), d(19)),
         ("next Friday", d(19), d(19)),
         ("the Friday after next", d(26), d(26)),
         ("Tuesday next week", d(16), d(16)),

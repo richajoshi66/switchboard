@@ -28,6 +28,7 @@ log = logging.getLogger(__name__)
 TOPIC = "switchboard"
 JOIN_WITHIN = 30.0
 QUIET_FOR = 20.0
+GOODBYE = 15.0
 
 
 class _Hearing(stt.STT):
@@ -104,8 +105,9 @@ async def take_call(
     mouth: Mouth,
     voice_detector: vad.VAD,
     language: Language,
+    seconds: float,
 ) -> None:
-    """Join the room, talk until someone hangs up, and close the call."""
+    """Join the room, talk until someone hangs up or time is up, and close the call."""
     room = rtc.Room()
     hearing = _Hearing(ears, language)
     session: Any = AgentSession(
@@ -160,7 +162,12 @@ async def take_call(
             record=False,
         )
         await call.greet()
-        await line.over.wait()
+        try:
+            await asyncio.wait_for(line.over.wait(), seconds)
+        except TimeoutError:
+            await call.times_up()
+            with suppress(TimeoutError):
+                await asyncio.wait_for(line.over.wait(), GOODBYE)
     except TimeoutError:
         log.info("nobody joined")
     finally:

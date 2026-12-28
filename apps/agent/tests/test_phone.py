@@ -91,7 +91,7 @@ async def test_a_yes_after_the_details_books(shop: Shop) -> None:
 async def test_a_yes_over_the_details_repeats_them_and_does_not_book(shop: Shop) -> None:
     call, line = await ring_to_read_back(shop)
     line.cut_off = {0}
-    await call.heard("Friday at ten")
+    await call.heard("Friday at ten, Anita Rao, 555 0142")
     await settle()
     assert len(line.played) == 1  # the question is not asked about details nobody heard
 
@@ -110,14 +110,14 @@ async def test_a_yes_over_the_details_repeats_them_and_does_not_book(shop: Shop)
 async def test_a_yes_said_while_the_agent_was_thinking_does_not_book(shop: Shop) -> None:
     call, line = await ring_to_read_back(shop)
     line.gate.clear()  # the details are still being spoken
-    await asyncio.gather(call.heard("Friday at ten"), call.heard("yes"))
+    await asyncio.gather(call.heard("Friday at ten, Anita Rao, 555 0142"), call.heard("yes"))
     assert await shop.bookings() == []
 
 
 async def test_a_button_agrees_to_the_details_beside_it_only(shop: Shop) -> None:
     call, line = await ring_to_read_back(shop)
     line.gate.clear()
-    await call.heard("Friday at ten")
+    await call.heard("Friday at ten, Anita Rao, 555 0142")
     change = next(event["change"] for event in line.shown if "change" in event)
 
     await call.pressed("yes", "an-older-change")
@@ -132,7 +132,7 @@ async def test_a_button_agrees_to_the_details_beside_it_only(shop: Shop) -> None
 
 async def test_the_line_dropping_mid_turn_still_finishes_the_booking(shop: Shop) -> None:
     call, _ = await ring_to_read_back(shop)
-    await call.heard("Friday at ten")
+    await call.heard("Friday at ten, Anita Rao, 555 0142")
     await settle()
     turn = asyncio.create_task(call.heard("yes"))
     await asyncio.sleep(0)
@@ -141,6 +141,21 @@ async def test_the_line_dropping_mid_turn_still_finishes_the_booking(shop: Shop)
     await call.ended()
     assert await shop.bookings() == [("Anita Rao", "Fri 10:00")]
     assert await shop.rows("SELECT outcome FROM calls WHERE tenant_id = :t") == [("booked",)]
+
+
+async def test_a_slow_answer_is_announced_and_agrees_to_nothing(
+    shop: Shop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    call, line = await ring_to_read_back(shop)
+    monkeypatch.setattr("switchboard_agent.phone.PATIENCE", 0)
+    line.cut_off = {1}  # the details; "one moment" before them plays to the end
+    await call.heard("Friday at ten, Anita Rao, 555 0142")
+    await settle()
+    assert [text.split(".")[0] for text, _ in line.played] == [
+        "One moment, please", "Let me read that back",
+    ]  # fmt: skip
+    await call.heard("yes")
+    assert await shop.bookings() == []
 
 
 async def test_the_call_is_logged_with_its_timings(shop: Shop) -> None:
@@ -174,3 +189,11 @@ async def test_silence_is_asked_about_once(shop: Shop) -> None:
     assert line.down
     await call.ended()
     assert await shop.rows("SELECT outcome FROM calls WHERE tenant_id = :t") == [("abandoned",)]
+
+
+async def test_a_call_that_takes_too_long_is_ended_politely(shop: Shop) -> None:
+    call, line = await ring(shop)
+    await call.times_up()
+    await settle()
+    assert line.down
+    assert "as long as a demo call can take" in line.played[-1][0]

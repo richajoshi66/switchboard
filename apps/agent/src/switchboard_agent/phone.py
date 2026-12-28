@@ -22,6 +22,7 @@ from switchboard_agent.speech.hearing import Audio
 from switchboard_agent.speech.speaking import Mouth
 
 log = logging.getLogger(__name__)
+PATIENCE = 1.5  # seconds of silence before "one moment, please"
 Kind = Literal["caller", "agent", "tool", "timing"]
 
 
@@ -79,6 +80,12 @@ class PhoneCall:
         else:
             await self._answer(Reply(phrase("no_answer", self._language), over=True))
 
+    async def times_up(self) -> None:
+        """Say so and hang up. A turn in progress finishes first."""
+        async with self._one_at_a_time:
+            await self._line.stop()
+            await self._answer(Reply(phrase("times_up", self._language), over=True))
+
     async def ended(self) -> None:
         """The line is down. Let a turn in progress finish, then close the call."""
         async with self._one_at_a_time:
@@ -108,7 +115,11 @@ class PhoneCall:
                 self._spoken_to, self._silences = True, 0
                 await self._record("caller", {"text": words})
             began = time.perf_counter()
-            reply = await self._conversation.turn(words)
+            thinking = self._start(self._conversation.turn(words))
+            await asyncio.wait([thinking], timeout=PATIENCE)
+            if not thinking.done():
+                await self._answer(Reply(phrase("one_moment", self._language)))
+            reply = await thinking
             stages = {
                 "hearing_ms": hearing_ms,
                 "model_ms": reply.model_ms,

@@ -1,6 +1,21 @@
 # Architecture
 
-What exists today is the booking engine, a Python package over PostgreSQL, and an HTTP API over it that ties every request to one phone call ([ADR 6](adr/0006-the-server-decides-the-model-relays.md)). The agent uses that API and writes no appointments itself. The console will do the same.
+A booking engine over PostgreSQL, an HTTP API over that, a voice agent that uses the API, and a site. The API ties every request of the agent to one phone call ([ADR 6](adr/0006-the-server-decides-the-model-relays.md)). Neither the agent nor the staff console writes appointments itself.
+
+```mermaid
+flowchart LR
+    V["Visitor's browser"] <-- "sound" --> L["LiveKit"]
+    V -- "site, public calendar" --> D["desk.py<br/>limits"]
+    T["Staff's browser"] -- "staff token" --> D
+    L <-- "sound" --> A["Agent<br/>Whisper, conversation, Kokoro"]
+    D -- "starts a call" --> A
+    A -- "text" --> G["Gemini"]
+    A -- "service token" --> API["Booking API"]
+    D -- "public and staff routes only" --> API
+    API --> E["Booking engine"] --> PG[("PostgreSQL")]
+```
+
+## Inside the booking engine
 
 ```mermaid
 flowchart LR
@@ -25,7 +40,7 @@ stateDiagram-v2
     confirmed --> cancelled: cancel, before it starts
 ```
 
-`completed` and `no_show` exist in the schema for the staff console. Nothing sets them yet.
+`completed` and `no_show` exist in the schema. Nothing sets them yet.
 
 A hold is dead the moment `hold_expires_at` passes, even while its row still says `held`: searching ignores it and confirming refuses it. The row changes to `expired` only when another booking needs the time, inside that booking's transaction.
 
@@ -60,7 +75,17 @@ On a call, `phone.py` plays the answers and tells the conversation whether the d
 
 The model has no path to "makes the change" that skips the caller ([ADR 7](adr/0007-the-model-cannot-book.md)).
 
+## Where a caller's wait goes
+
+Whisper hears the turn, the model answers (often twice, because a tool call comes first), and Kokoro makes the first clause. Two things shorten the silence:
+
+- The sentences code always says begin the same way, so those openings are made once, at the start. "Let me read that back" plays at once, and covers the making of the rest.
+- If the model has not answered after 1.5 seconds, the caller hears "One moment, please". The measurements report the first sound and the answer apart.
+
 ## The hard parts
+
+- **Measuring a conversation:** [ADR 9](adr/0009-simulated-callers-graded-by-the-database.md).
+- **A public demo that anyone can call:** [ADR 10](adr/0010-a-public-demo-that-cannot-run-away.md).
 
 - **A model that must not be trusted with the last step:** [ADR 7](adr/0007-the-model-cannot-book.md).
 - **Overlap under concurrency:** [ADR 2](adr/0002-a-constraint-for-safety-a-lock-for-order.md).

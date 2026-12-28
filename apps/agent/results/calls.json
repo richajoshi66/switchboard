@@ -1,15 +1,29 @@
 {
   "wait_ms": {
     "en": {
-      "p50": 4413,
-      "p95": 8101,
-      "slowest": 8101,
+      "p50": 2946,
+      "p95": 3214,
+      "slowest": 3214,
       "turns": 10
     },
     "hi": {
-      "p50": 4874,
-      "p95": 7455,
-      "slowest": 7455,
+      "p50": 3047,
+      "p95": 3299,
+      "slowest": 3299,
+      "turns": 6
+    }
+  },
+  "answer_ms": {
+    "en": {
+      "p50": 2631,
+      "p95": 9119,
+      "slowest": 9119,
+      "turns": 11
+    },
+    "hi": {
+      "p50": 4878,
+      "p95": 10596,
+      "slowest": 10596,
       "turns": 6
     }
   },
@@ -20,64 +34,70 @@
         "booked",
         "confirmed",
         "Anita Rao",
-        "[\"2026-12-29 20:30:00+05:30\",\"2026-12-29 21:00:00+05:30\")"
+        "[\"2027-01-05 20:30:00+05:30\",\"2027-01-05 21:00:00+05:30\")"
       ],
       "waits_ms": [
-        5209,
-        7330,
-        4284,
-        2695,
-        3770,
-        2196
+        2686,
+        3043,
+        2904,
+        2987,
+        3028,
+        1557
       ],
       "stages": [
         {
           "kind": "timing",
-          "hearing_ms": 742,
-          "model_ms": 2601,
-          "thinking_ms": 2698,
-          "speaking_ms": 931,
-          "total_ms": 4963
+          "hearing_ms": 853,
+          "model_ms": 858,
+          "thinking_ms": 927,
+          "speaking_ms": 1,
+          "total_ms": 2395,
+          "at": 16.2
         },
         {
           "kind": "timing",
-          "hearing_ms": 828,
-          "model_ms": 4780,
-          "thinking_ms": 4831,
-          "speaking_ms": 799,
-          "total_ms": 7048
+          "hearing_ms": 682,
+          "model_ms": 6403,
+          "thinking_ms": 6457,
+          "speaking_ms": 1391,
+          "total_ms": 9119,
+          "at": 36.4
         },
         {
           "kind": "timing",
-          "hearing_ms": 800,
-          "model_ms": 1006,
-          "thinking_ms": 1006,
-          "speaking_ms": 1622,
-          "total_ms": 4019
+          "hearing_ms": 741,
+          "model_ms": 681,
+          "thinking_ms": 682,
+          "speaking_ms": 622,
+          "total_ms": 2631,
+          "at": 44.4
         },
         {
           "kind": "timing",
-          "hearing_ms": 715,
-          "model_ms": 567,
-          "thinking_ms": 567,
-          "speaking_ms": 561,
-          "total_ms": 2426
+          "hearing_ms": 671,
+          "model_ms": 1414,
+          "thinking_ms": 1415,
+          "speaking_ms": 7,
+          "total_ms": 2689,
+          "at": 54.3
         },
         {
           "kind": "timing",
-          "hearing_ms": 760,
-          "model_ms": 1548,
-          "thinking_ms": 1548,
-          "speaking_ms": 603,
-          "total_ms": 3499
+          "hearing_ms": 666,
+          "model_ms": 1529,
+          "thinking_ms": 1530,
+          "speaking_ms": 2,
+          "total_ms": 2788,
+          "at": 76.9
         },
         {
           "kind": "timing",
-          "hearing_ms": 708,
+          "hearing_ms": 657,
           "model_ms": 0,
-          "thinking_ms": 136,
-          "speaking_ms": 516,
-          "total_ms": 1944
+          "thinking_ms": 69,
+          "speaking_ms": 1,
+          "total_ms": 1316,
+          "at": 94.8
         }
       ]
     },
@@ -87,54 +107,59 @@
         "booked",
         "confirmed",
         "Anita Rao",
-        "[\"2026-12-30 21:30:00+05:30\",\"2026-12-30 22:00:00+05:30\")"
+        "[\"2027-01-06 21:30:00+05:30\",\"2027-01-06 22:00:00+05:30\")"
       ],
       "waits_ms": [
-        7202,
-        8101,
-        4542,
-        2480
+        2355,
+        3048,
+        3214,
+        1785
       ],
       "stages": [
         {
           "kind": "timing",
-          "hearing_ms": 770,
-          "model_ms": 2503,
-          "thinking_ms": 2532,
-          "speaking_ms": 3058,
-          "total_ms": 6947
+          "hearing_ms": 707,
+          "model_ms": 737,
+          "thinking_ms": 774,
+          "speaking_ms": 2,
+          "total_ms": 2072,
+          "at": 15.7
         },
         {
           "kind": "timing",
-          "hearing_ms": 719,
-          "model_ms": 3995,
-          "thinking_ms": 4046,
-          "speaking_ms": 2355,
-          "total_ms": 7717
+          "hearing_ms": 643,
+          "model_ms": 3994,
+          "thinking_ms": 4098,
+          "speaking_ms": 1669,
+          "total_ms": 7006,
+          "at": 33.7
         },
         {
           "kind": "timing",
-          "hearing_ms": 1023,
-          "model_ms": 1670,
-          "thinking_ms": 1670,
-          "speaking_ms": 948,
-          "total_ms": 4235
+          "hearing_ms": 844,
+          "model_ms": 2064,
+          "thinking_ms": 2065,
+          "speaking_ms": 3,
+          "total_ms": 3501,
+          "at": 50.4
         },
         {
           "kind": "timing",
-          "hearing_ms": 953,
+          "hearing_ms": 756,
           "model_ms": 0,
           "thinking_ms": 0,
-          "speaking_ms": 1671,
-          "total_ms": 3210
+          "speaking_ms": 1,
+          "total_ms": 1342,
+          "at": 53.4
         },
         {
           "kind": "timing",
-          "hearing_ms": 726,
+          "hearing_ms": 930,
           "model_ms": 0,
-          "thinking_ms": 23,
-          "speaking_ms": 856,
-          "total_ms": 2195
+          "thinking_ms": 34,
+          "speaking_ms": 1,
+          "total_ms": 1550,
+          "at": 70.9
         }
       ]
     },
@@ -144,64 +169,70 @@
         "booked",
         "confirmed",
         "Anita Rao",
-        "[\"2027-01-07 19:30:00+05:30\",\"2027-01-07 20:00:00+05:30\")"
+        "[\"2027-01-07 20:00:00+05:30\",\"2027-01-07 20:30:00+05:30\")"
       ],
       "waits_ms": [
-        6271,
-        7455,
-        4173,
-        4043,
-        5575,
-        3571
+        3299,
+        3115,
+        3038,
+        3056,
+        2652,
+        1589
       ],
       "stages": [
         {
           "kind": "timing",
-          "hearing_ms": 1472,
-          "model_ms": 2604,
-          "thinking_ms": 2632,
-          "speaking_ms": 1364,
-          "total_ms": 6056
+          "hearing_ms": 993,
+          "model_ms": 1703,
+          "thinking_ms": 1744,
+          "speaking_ms": 1,
+          "total_ms": 3327,
+          "at": 20.3
         },
         {
           "kind": "timing",
-          "hearing_ms": 954,
-          "model_ms": 3620,
-          "thinking_ms": 3649,
-          "speaking_ms": 1988,
-          "total_ms": 7197
+          "hearing_ms": 755,
+          "model_ms": 8142,
+          "thinking_ms": 8171,
+          "speaking_ms": 1079,
+          "total_ms": 10596,
+          "at": 46.2
         },
         {
           "kind": "timing",
-          "hearing_ms": 1025,
-          "model_ms": 949,
-          "thinking_ms": 949,
-          "speaking_ms": 1362,
-          "total_ms": 3940
+          "hearing_ms": 750,
+          "model_ms": 3051,
+          "thinking_ms": 3052,
+          "speaking_ms": 2041,
+          "total_ms": 6429,
+          "at": 69.3
         },
         {
           "kind": "timing",
           "hearing_ms": 722,
-          "model_ms": 1034,
-          "thinking_ms": 1034,
-          "speaking_ms": 1460,
-          "total_ms": 3805
+          "model_ms": 5156,
+          "thinking_ms": 5200,
+          "speaking_ms": 1221,
+          "total_ms": 7734,
+          "at": 88.7
         },
         {
           "kind": "timing",
-          "hearing_ms": 1428,
-          "model_ms": 1736,
-          "thinking_ms": 1737,
-          "speaking_ms": 1560,
-          "total_ms": 5327
+          "hearing_ms": 852,
+          "model_ms": 966,
+          "thinking_ms": 967,
+          "speaking_ms": 2,
+          "total_ms": 2410,
+          "at": 97.9
         },
         {
           "kind": "timing",
-          "hearing_ms": 879,
+          "hearing_ms": 729,
           "model_ms": 0,
-          "thinking_ms": 60,
-          "speaking_ms": 1756,
-          "total_ms": 3299
+          "thinking_ms": 26,
+          "speaking_ms": 4,
+          "total_ms": 1348,
+          "at": 119.2
         }
       ]
     }
