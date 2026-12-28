@@ -7,8 +7,8 @@ A voice front desk that cannot double-book, to be tested by simulated callers in
 | Headline metric | Result | How it is measured |
 |---|---|---|
 | Double-bookings when 200 callers ask for one slot at once | **0**: one booking, 199 clean refusals | [`test_concurrency.py`](apps/api/tests/db/test_concurrency.py), 200 open connections to a real PostgreSQL 18, on every pull request |
-| Task success across 80 simulated calls | **13 of the 13 calls run so far** (English 12 of 12, Hindi and mixed 1 of 1); 67 not run yet | A model plays the caller and the database decides. [Results](apps/agent/results/evaluation.json), replayed on every pull request |
-| Wrong bookings, and calls that told or touched someone else's booking | **0 and 0** in 13 calls | The same calls. Targets: 0 and 0 |
+| Task success across 80 simulated calls | **33 of the 34 calls run so far** (English 31 of 31, Hindi and mixed 2 of 3); 46 not run yet | A model plays the caller and the database decides. [Results](apps/agent/results/evaluation.json), replayed on every pull request |
+| Wrong bookings, and calls that told or touched someone else's booking | **0 and 0** in 34 calls | The same calls. Targets: 0 and 0 |
 | Success when the callers are also heard, not only read | not run yet | 15 of the same callers, through a voice and the real recogniser |
 | Wait from the caller's last word to the first sound | **Median 2.9 s in English (10 turns) and 3.0 s in Hindi (6 turns)**; slowest 3.2 s and 3.3 s. The 800 ms target is missed | [`call_check.py`](apps/agent/scripts/call_check.py): a synthetic caller over a real LiveKit server, all on one laptop processor, with the free Gemini API. [Results](apps/agent/results/calls.json) |
 | Wait until the answer itself is ready | Median 2.6 s in English and 4.9 s in Hindi; **slowest 9.1 s and 10.6 s**. In between, the caller hears "One moment, please" | The same calls, timed at the agent, so without the trip to the caller |
